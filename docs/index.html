@@ -785,8 +785,8 @@ uncertainty = mc_dropout_uncertainty(
           <figcaption><strong>Held-out baseline comparison.</strong> Scores average the three held-out folds for the 296-band FX10–FX17 benchmark.</figcaption>
         </figure>
         <figure id="experiments-baseline-classwise">
-          <a href="figures/baseline-classwise-scores.svg"><img src="figures/baseline-classwise-scores.svg" width="920" height="590" loading="lazy" alt="Held-out F1 and IoU by class and model. SS3FCN leads for BE, M5 for NPV, and U-Net M1 for PV in both metrics."></a>
-          <figcaption><strong>Class-wise held-out scores.</strong> BE, NPV, and PV F1 and IoU for all six methods on the 296-band FX10–FX17 input.</figcaption>
+          <a href="figures/baseline-classwise-scores.svg?v=macro-means"><img src="figures/baseline-classwise-scores.svg?v=macro-means" width="920" height="590" loading="lazy" alt="Held-out F1 and IoU by class and model, with macro-average lines. SS3FCN leads for BE, M5 for NPV, and U-Net M1 for PV in both metrics."></a>
+          <figcaption><strong>Class-wise held-out scores.</strong> BE, NPV, and PV F1 and IoU for all six methods on the 296-band FX10–FX17 input. The dark lines show macro-averaged F1 and IoU across the three classes.</figcaption>
         </figure>
         <h3 id="experiments-patch-size">How patch size affects predictions</h3>
         <p>At the same 10 cm pixel resolution, larger FX10–FX17 patches cover more ground. On Calperum tile 65, 152 px patches retained smaller NPV fragments and local boundaries. Maps from 224 and 304 px patches showed smoother, more continuous regions.</p>

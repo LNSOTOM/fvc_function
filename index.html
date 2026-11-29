@@ -551,7 +551,27 @@ micromamba activate fvc_function</code></pre></div>
         <p>Use spatial blocks and keep evaluation tiles apart from training and augmentation.</p>
         <h3 id="phase-3-train">2. Select a sensor profile and train</h3>
         <p>Match bands, class codes and normalization to the profile. Use the <a href="https://github.com/LNSOTOM/fvc_function/blob/main/phase_3_models/README_RUNBOOK.md">training and inference runbook</a>.</p>
-        <h3 id="phase-3-map">3. Run inference and evaluate</h3>
+        <h3 id="phase-3-augmentation">3. Apply training data augmentation</h3>
+        <p>The manuscript’s core protocol was used for FX10, FX17, and combined FX10–FX17 hyperspectral inputs. The MICA multispectral configuration used the same core protocol plus a shadow-robust add-on.</p>
+        <div class="analysis-table-wrap">
+          <table class="analysis-table">
+            <caption>Training augmentation protocols and per-operation probabilities (manuscript Table 7)</caption>
+            <thead><tr><th scope="col">Operation</th><th scope="col">Protocol</th><th scope="col">Augmentation type</th><th scope="col">Probability</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Horizontal flip</th><td>Core</td><td>Geometric</td><td>0.5</td></tr>
+              <tr><th scope="row">Vertical flip</th><td>Core</td><td>Geometric</td><td>0.5</td></tr>
+              <tr><th scope="row">Random rotation in 90° increments</th><td>Core</td><td>Geometric</td><td>0.5</td></tr>
+              <tr><th scope="row">Mild coherent brightness–contrast jitter</th><td>Core</td><td>Radiometric</td><td>0.5</td></tr>
+              <tr><th scope="row">Global gain jitter</th><td>MICA add-on</td><td>Radiometric</td><td>0.5</td></tr>
+              <tr><th scope="row">Per-band gain jitter</th><td>MICA add-on</td><td>Radiometric</td><td>0.5</td></tr>
+              <tr><th scope="row">Gamma adjustment</th><td>MICA add-on</td><td>Radiometric</td><td>0.35</td></tr>
+              <tr><th scope="row">Mild Gaussian noise</th><td>MICA add-on</td><td>Radiometric</td><td>0.2</td></tr>
+              <tr><th scope="row">Synthetic shadow patches</th><td>MICA add-on</td><td>Shadow simulation</td><td>0.35</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Apply each geometric transform identically to the predictor patch and its PV, NPV, and BE mask. Apply radiometric and shadow changes only to reflectance. Preserve invalid and unlabelled pixels as ignore regions.</p>
+        <h3 id="phase-3-map">4. Run inference and evaluate</h3>
         <p>Use a matching checkpoint to produce FVC class maps and uncertainty rasters.</p>
         <p><strong>Edge deployment.</strong> Export a trained model to ONNX and build a TensorRT engine for an NVIDIA Jetson AGX Orin. In the paper, the FX10–FX17 model ran 1.70× faster as an FP16 TensorRT engine than as an FP32 one (9.62 vs 16.31 ms per tile), with 99.96% of pixel labels matching the PyTorch model. See the <a href="https://github.com/LNSOTOM/fvc_function/blob/main/jetsonOrinAGX/README_jetsonOrinAGX.md">Jetson guide</a>; this was benchmarked on the device, not flown.</p>
         <p><strong>Next.</strong> Compare the trained models in the <a href="#experiments">benchmark</a>.</p>
@@ -563,6 +583,7 @@ micromamba activate fvc_function</code></pre></div>
         <div class="facts cards">
           <div class="panel"><strong>Internal ablation</strong><p>Compare M1–M5 to assess the spectral adapter, transformer and NPV weighting within the U-Net family.</p><a href="#experiments-variants">M1–M5 variants</a></div>
           <div class="panel"><strong>Baseline-method comparison</strong><p>Compare the M5 pipeline with five baselines on the combined 296-band FX10–FX17 input.</p><a href="#experiments-external">Benchmark baselines</a></div>
+          <div class="panel"><strong>Water-absorption sensitivity</strong><p>Compare M5 with and without the 15 interpolated channels in the water-absorption interval.</p><a href="#experiments-water-absorption">Compare band inputs</a></div>
         </div>
         <h3 id="experiments-variants">Internal ablation | M1–M5</h3>
         <div class="analysis-table-wrap">
@@ -580,6 +601,19 @@ micromamba activate fvc_function</code></pre></div>
         <p>Across the within-site configurations, M5 had the highest NPV F1 (0.496, up 0.148 from M1). M3 had the highest mean F1 (0.745) and mIoU (0.629). See the <a href="https://github.com/LNSOTOM/fvc_function/blob/main/phase_3_models/README_phase3.md#step-2-training">ablation notes</a> for the sensor profiles and patch scales.</p>
         <h3 id="experiments-external">Comparison with baseline methods</h3>
         <p>The 296-band benchmark used identical spatial folds and held-out tiles for M5, a per-pixel Random Forest, plain U-Net M1, PCA-3 and PCA-10 U-Nets, and a published spectral–spatial CNN. M5 reached NPV F1 of 0.461, mean F1 of 0.705, and mIoU of 0.573. The comparison measures complete training pipelines, including M5’s NPV-weighted loss. See the <a href="https://github.com/LNSOTOM/fvc_function/blob/main/future_work/random_forest_baseline/Scripts/rf_baseline_data_exploration.ipynb">external comparison notebook</a> for the saved figures and tables.</p>
+        <h3 id="experiments-water-absorption">Water-absorption band exclusion</h3>
+        <p>The FX10–FX17 sensitivity experiment removed the 15 interpolated channels within the atmospheric water-absorption interval of 1320.9–1419.62 nm. Both runs used the same spatial folds, patch generation, M5 configuration, and evaluation metrics.</p>
+        <div class="analysis-table-wrap">
+          <table class="analysis-table">
+            <caption>Non-photosynthetic vegetation (NPV) F1 by FX10–FX17 input</caption>
+            <thead><tr><th scope="col">Interpolated water-absorption channels</th><th scope="col">Input bands</th><th scope="col">NPV F1</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">With the 15 channels</th><td>296 bands</td><td>0.461</td></tr>
+              <tr><th scope="row">Without the 15 channels</th><td>281 bands</td><td>0.409</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Excluding the channels lowered NPV F1 by 0.052 under the tested conditions.</p>
         <h3 id="experiments-geographic">Geographic evaluation</h3>
         <p>Frozen source-site models were evaluated on five manually reviewed tiles from SASMDD0013. The highest zero-shot NPV F1 was 0.120 across the evaluated models. These results describe the five evaluated tiles. <a href="https://doi.org/10.31223/X5PV20">Read the preprint</a>.</p>
         <p><strong>Next.</strong> That completes the reproduction workflow. To use the models in your own code, install the <a href="#installation">hyperFVC package</a>.</p>

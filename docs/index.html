@@ -704,6 +704,25 @@ augmented_mask = result["mask"].astype(np.float32)
 augmented_mask[result["ignore_mask"] != 0] = np.nan</code></pre></div>
         <h3 id="phase-3-map">4. Run inference and evaluate</h3>
         <p>Use a matching checkpoint on the held-out test tiles. Metrics come from deterministic inference: hard class predictions, with softmax outputs for probability maps.</p>
+        <figure>
+          <a href="figures/fvc-deterministic-inference.webp"><img src="figures/fvc-deterministic-inference.webp" width="1124" height="1702" loading="lazy" alt="Calperum within-site deterministic FVC predictions from Hyspec at 10 cm and MICA at 5 cm, shown with imagery, reference overlays, and zoomed insets."></a>
+          <figcaption><strong>Deterministic FVC predictions (manuscript Figure 6).</strong> The top panel shows Hyspec (FX10–FX17, 10 cm) and the bottom panel shows MICA (5 cm) over a 15.2 × 15.2 m ground footprint. The class maps show BE in yellow, NPV in purple, and PV in pink.</figcaption>
+        </figure>
+        <h4>Original orthomosaic inference script</h4>
+        <p>Run the <a href="https://github.com/LNSOTOM/fvc_function/blob/main/phase_3_models/unet_site_models/inference_FVCmapping_streaming.py">streaming inference script</a> from the repository root. Set the sensor profile, input path, checkpoint, and window size to match the model you trained.</p>
+        <div class="command" data-label="Run deterministic Hyspec inference"><pre><code>SENSOR_PROFILE=fx10_fx17_215_trim_aug_spec_transformer_weights_s152 \
+  python phase_3_models/unet_site_models/inference_FVCmapping_streaming.py \
+  --input-raster fx10-fx17.dat --checkpoint-path m5-hyspec-152.pth \
+  --tile-size 152 --output-mask fvc-predictions.tif</code></pre></div>
+        <h4>Deterministic inference module code</h4>
+        <p>Use <code>hyperFVC.evaluation.zero_shot.predict_classes()</code> for an already prepared batch with the trained model’s band order and normalization. The module uses evaluation mode and returns one class ID per pixel.</p>
+        <div class="command" data-label="Predict FVC classes with hyperFVC"><pre><code>from hyperFVC.evaluation.zero_shot import predict_classes
+
+# model: loaded checkpoint; image: (batch, bands, height, width).
+# valid_mask: Boolean tensor (batch, height, width) on the same device.
+class_ids = predict_classes(model, image)
+class_ids = class_ids.masked_fill(~valid_mask, 255)</code></pre></div>
+        <p>See the <a href="#export-example">package quick start</a> to write class IDs to a GeoTIFF with the predictor’s CRS and transform.</p>
         <p id="phase-3-uncertainty"><strong>Monte Carlo dropout uncertainty.</strong> As a separate post-inference diagnostic, keep the network’s dropout layers (p = 0.3) active with the weights fixed and run T = 50 stochastic forward passes per patch. The pixel-wise epistemic uncertainty is the mean class-wise standard deviation of the logits across the passes; map it alongside the FVC classes.</p>
         <figure>
           <a href="figures/mc-dropout-uncertainty.webp"><img src="figures/mc-dropout-uncertainty.webp" width="1226" height="871" loading="lazy" alt="Monte Carlo dropout uncertainty maps for Hyspec at 10 cm and MICA at 5 cm. Each sensor row shows an orthomosaic crop and a zoomed inset with NPV and PV boundaries."></a>

@@ -549,6 +549,25 @@ micromamba activate fvc_function</code></pre></div>
           <a href="figures/phase-1-hyspec-orthomosaic-clips.webp"><img src="figures/phase-1-hyspec-orthomosaic-clips.webp" width="1522" height="580" loading="lazy" alt="Combined FX10–FX17 clips for tiles 65, 96 and 113 at 10 cm resolution, matching the MICA tile footprints."></a>
           <figcaption><strong>Hyspec (FX10–FX17) orthomosaic clips.</strong> Each clip is 307 × 307 pixels at 10 cm and contains the 296 reflectance bands. Both Hyspec figures display bands nearest 650, 550, and 470 nm as red, green, and blue.</figcaption>
         </figure>
+        <h4>Reference grid and clipping module</h4>
+        <p>Install the imagery extra from the repository root with <code>python -m pip install -e '.[imagery]'</code>. Replace the example paths with your files. Import the existing reference tiles to keep their IDs and footprints. For a new row-major grid, use <code>reference-grid --raster INPUT --tile-size 307 --output grid.json</code>.</p>
+        <div class="command" data-label="Build and plot the reference grid"><pre><code>hyperfvc reference-grid \
+  --reference-tile 65 reference/tile-65.tif \
+  --reference-tile 96 reference/tile-96.tif \
+  --reference-tile 113 reference/tile-113.tif \
+  --output grid.json
+
+hyperfvc plot-grid --grid grid.json --input mica.dat \
+  --bands 10 6 2 --output mica-grid.png
+
+hyperfvc plot-grid --grid grid.json --input fx10-fx17.dat \
+  --bands 87 50 19 --output hyspec-grid.png</code></pre></div>
+        <div class="command" data-label="Clip MICA and Hyspec to one reference grid"><pre><code>hyperfvc clip-orthomosaic --grid grid.json --input mica.dat \
+  --output-dir clips --prefix mica --resolution 0.10
+
+hyperfvc clip-orthomosaic --grid grid.json --input fx10-fx17.dat \
+  --output-dir clips --prefix hyspec --resolution 0.10</code></pre></div>
+        <p>Change <code>--resolution</code> to set the output pixel size in grid CRS units. Use <code>--tile-ids 65 113</code> to process a subset, or <code>--bands</code> to export selected source bands. Omitting <code>--bands</code> from the clipping command exports every band. To preview a single clip, run <code>plot-grid</code> on its GeoTIFF with the same <code>--tile-ids</code> value and display bands. The Python equivalents are <code>build_reference_grid()</code>, <code>reference_grid_from_tiles()</code>, <code>plot_reference_grid()</code>, and <code>clip_orthomosaic()</code> in <code>hyperFVC.imagery</code>.</p>
         <h3 id="phase-1-predictors">3. Prepare predictor cubes</h3>
         <p>Compute normalization statistics and stack the selected bands. Follow the <a href="https://github.com/LNSOTOM/fvc_function/blob/main/phase_1_image_processing/README_phase1.md">Phase 1 guide</a> for the commands.</p>
         <figure>
@@ -556,6 +575,25 @@ micromamba activate fvc_function</code></pre></div>
           <figcaption><strong>Per-band statistics and predictor order.</strong> Statistics pool valid pixels from Calperum tiles 65, 96, and 113. MICA retains 10 bands. Hyspec stacks 206 FX10 bands (source bands 10–215) followed by 90 FX17 bands (source bands 7–96). Blue shading marks the 15 interpolated water-absorption bands.</figcaption>
         </figure>
         <p>The percentile envelopes show the reflectance spread of these example clips. Use the model profile’s expected normalization when preparing inputs for a trained checkpoint.</p>
+        <h4>Predictor preparation module code</h4>
+        <p>Use <code>band_statistics()</code> on tiles from one sensor profile. A scale factor of 10,000 converts the integer values in these examples to reflectance. Use <code>stack_predictor_bands()</code> on aligned inputs. Band numbers are one-based, and the order in the input list becomes the output band order.</p>
+        <div class="command" data-label="Compute per-band statistics and stack predictors"><pre><code>from hyperFVC.imagery import band_statistics, stack_predictor_bands
+
+tile_ids = (65, 96, 113)
+mica_stats = band_statistics(
+    [f"clips/mica-{tile}.tif" for tile in tile_ids],
+    scale_factor=10_000, percentiles=(2, 98),
+)
+hyspec_stats = band_statistics(
+    [f"clips/hyspec-{tile}.tif" for tile in tile_ids],
+    scale_factor=10_000, percentiles=(2, 98),
+)
+
+stack_predictor_bands(
+    [("fx10-aligned.dat", range(10, 216)),
+     ("fx17-aligned.dat", range(7, 97))],
+    "fx10-fx17-predictors.tif",
+)</code></pre></div>
         <p><strong>Next.</strong> Use the grid and tile IDs to align <a href="#phase-2">reference labels</a>.</p>
       </section>
 
@@ -599,6 +637,31 @@ micromamba activate fvc_function</code></pre></div>
           <figcaption><strong>Three-fold spatial block cross-validation.</strong> Original Figure 9 from <a href="https://doi.org/10.1007/s10980-025-02193-y">Sotomayor et al. (2025), Landscape Ecology</a>, reproduced under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</figcaption>
         </figure>
         <p>The hyperFVC experiments use 8 training, 3 validation, and 4 held-out test tiles per fold. All patches from a parent tile stay together. With nine patches per tile, that gives 72 training, 27 validation, and 36 test patches.</p>
+        <h4>Patch extraction module code</h4>
+        <p>Use <code>hyperFVC.imagery.iter_paired_patches()</code> on a 304 × 304 predictor and its aligned reference mask. Set the patch size and stride in pixels. The same window is read from both rasters, with the original tile ID attached for the spatial split.</p>
+        <div class="command" data-label="Extract the three Hyspec patch scales"><pre><code>from hyperFVC.imagery import iter_paired_patches
+
+# Size and stride in pixels. A 304 × 304 tile yields 9, 4, and 1 patches.
+for size, stride in ((152, 76), (224, 80), (304, 304)):
+    patches = list(iter_paired_patches(
+        "tiles_hyperspectral_113.dat",
+        "mask_tile113_fulltile.tif",
+        tile_id=113, patch_size=size, stride=stride,
+    ))
+    print(size, len(patches))</code></pre></div>
+        <p>Use <code>min_valid_fraction</code> to exclude patches with insufficient valid imagery or labels. For prediction comparisons, use the checkpoint trained for each patch size. The original <a href="https://github.com/LNSOTOM/fvc_function/blob/main/scripts/prepare_site1_patch_training.sh">patch export script</a> and <a href="https://github.com/LNSOTOM/fvc_function/blob/main/phase_3_models/README_RUNBOOK.md#site1-clean-10-cm-fx10fx17-215-trim-overlapping-patch-export-304---152-50-overlap">training runbook</a> are also available.</p>
+        <h4>Build loaders for a spatial fold</h4>
+        <p>Use <code>hyperFVC.evaluation.data_loader</code> to build PyTorch loaders for the recorded tile assignments. Supply an image–mask dataset and one parent tile ID per sample, in dataset order. Pass an optional augmented version of the same dataset as <code>train_dataset</code> to apply augmentation during training.</p>
+        <div class="command" data-label="Build the Hyspec block 0 loaders"><pre><code>from hyperFVC.evaluation.data_loader import build_fold_loaders
+
+# patch_tile_ids repeats the parent ID for every patch in dataset.
+train_loader, validation_loader, test_loader = build_fold_loaders(
+    dataset,
+    patch_tile_ids,
+    validation_tiles={34, 182, 205},
+    test_tiles={22, 25, 26, 55},
+    batch_size=8,
+)</code></pre></div>
         <h3 id="phase-3-train">3. Train with data augmentation</h3>
         <p id="phase-3-augmentation">Augmentation is applied during training only. The manuscript’s core protocol was used for FX10, FX17, and combined FX10–FX17 hyperspectral inputs. The MICA multispectral configuration used the same core protocol plus a shadow-robust add-on.</p>
         <div class="analysis-table-wrap">
@@ -627,6 +690,18 @@ micromamba activate fvc_function</code></pre></div>
           <a href="figures/training-augmentation-hyspec.webp?v=paper-palette-npv-dark"><img src="figures/training-augmentation-hyspec.webp?v=paper-palette-npv-dark" width="1620" height="695" loading="lazy" alt="Hyspec (FX10–FX17) image and class-mask pairs for the original patch, horizontal flip, vertical flip, 90-degree rotation, and coherent brightness–contrast jitter."></a>
           <figcaption><strong>Hyspec (10 cm).</strong> The FX10–FX17 patch from the same tile 113 footprint shows the original patch and the four core operations. The plot displays three visible channels from the hyperspectral stack.</figcaption>
         </figure>
+        <h4>Build an augmentation pipeline by sensor</h4>
+        <p>Install the augmentation extra from the repository root with <code>python -m pip install -e '.[augmentation]'</code>. Select <code>"mica"</code> for the core protocol and shadow-robust additions, or <code>"hyspec"</code> for the four core operations. Pass in the full reflectance cube and its aligned class mask.</p>
+        <div class="command" data-label="Sensor-specific augmentation and mask"><pre><code>import numpy as np
+from hyperFVC.augmentation import build_augmentation
+
+augment = build_augmentation("hyspec")  # Use "mica" for multispectral inputs.
+# image has shape (height, width, bands); mask has shape (height, width).
+ignore = (~np.isfinite(mask) | (mask == -1)).astype(np.uint8)
+result = augment(image=image, mask=mask, ignore_mask=ignore)
+augmented_image = result["image"]
+augmented_mask = result["mask"].astype(np.float32)
+augmented_mask[result["ignore_mask"] != 0] = np.nan</code></pre></div>
         <h3 id="phase-3-map">4. Run inference and evaluate</h3>
         <p>Use a matching checkpoint on the held-out test tiles. Metrics come from deterministic inference: hard class predictions, with softmax outputs for probability maps.</p>
         <p id="phase-3-uncertainty"><strong>Monte Carlo dropout uncertainty.</strong> As a separate post-inference diagnostic, keep the network’s dropout layers (p = 0.3) active with the weights fixed and run T = 50 stochastic forward passes per patch. The pixel-wise epistemic uncertainty is the mean class-wise standard deviation of the logits across the passes; map it alongside the FVC classes.</p>
@@ -634,6 +709,17 @@ micromamba activate fvc_function</code></pre></div>
           <a href="figures/mc-dropout-uncertainty.webp"><img src="figures/mc-dropout-uncertainty.webp" width="1226" height="871" loading="lazy" alt="Monte Carlo dropout uncertainty maps for Hyspec at 10 cm and MICA at 5 cm. Each sensor row shows an orthomosaic crop and a zoomed inset with NPV and PV boundaries."></a>
           <figcaption><strong>Monte Carlo dropout uncertainty (manuscript Figure 7).</strong> Hyspec (FX10–FX17, 10 cm) is above MICA (5 cm). Purple and pink outlines mark NPV and PV boundaries. Both rows use the same display range of 0.10–0.65. Raw values are retained for analysis.</figcaption>
         </figure>
+        <h4>Monte Carlo dropout module code</h4>
+        <div class="command" data-label="Compute a Monte Carlo uncertainty map"><pre><code>from hyperFVC.evaluation.uncertainty import mc_dropout_uncertainty
+
+# image: (batch, bands, height, width), prepared for the trained model.
+# valid_mask: (batch, height, width), True where the image contains valid data.
+uncertainty = mc_dropout_uncertainty(
+    model,
+    image,
+    num_passes=50,
+    valid_mask=valid_mask,
+)  # (batch, height, width); invalid pixels are NaN.</code></pre></div>
         <p><strong>Edge deployment.</strong> Export a trained model to ONNX and build a TensorRT engine for an NVIDIA Jetson AGX Orin. In the paper, the FX10–FX17 model ran 1.70× faster as an FP16 TensorRT engine than as an FP32 one (9.62 vs 16.31 ms per tile), with 99.96% of pixel labels matching the PyTorch model. See the <a href="https://github.com/LNSOTOM/fvc_function/blob/main/jetsonOrinAGX/README_jetsonOrinAGX.md">Jetson guide</a>; this was benchmarked on the device, not flown.</p>
         <p><strong>Next.</strong> Compare the trained models in the <a href="#experiments">benchmark</a>.</p>
       </section>
@@ -718,7 +804,7 @@ micromamba activate fvc_function</code></pre></div>
         <div class="command" data-label="Install hyperFVC"><pre><code>python -m pip install -e .
 hyperfvc variant M5</code></pre></div>
         <h3 id="installation-development-version">Development version</h3>
-        <p>The editable install uses your local checkout. Install <code>.[onnx]</code> for ONNX export or <code>.[labels3d]</code> for optional LiDAR label transfer.</p>
+        <p>The editable install uses your local checkout. Install <code>.[imagery]</code> for raster preparation, <code>.[augmentation]</code> for training transforms, <code>.[onnx]</code> for ONNX export, or <code>.[labels3d]</code> for LiDAR label transfer.</p>
         <p><strong>Next.</strong> Build your first model in the <a href="#python-api">quick start</a>.</p>
       </section>
 
@@ -731,6 +817,15 @@ from hyperFVC.segmentation.unet import UNetModel
 
 preset = load_variant("M5")
 model = UNetModel(in_channels=5, out_channels=3, **preset["model"])</code></pre></div>
+        <h3 id="package-orthomosaic-clip">Clip orthomosaics with hyperFVC</h3>
+        <p>Install the <code>imagery</code> extra with <code>python -m pip install -e '.[imagery]'</code>. Run <code>clip_orthomosaic()</code> for each sensor with the same grid manifest to produce aligned MICA and Hyspec GeoTIFFs.</p>
+        <div class="command" data-label="Clip MICA to the shared grid"><pre><code>from hyperFVC.imagery import clip_orthomosaic
+
+tiles = clip_orthomosaic(
+    "mica.dat", "grid.json", "clips",
+    resolution=0.10, tile_ids=[65, 96, 113], prefix="mica",
+)</code></pre></div>
+        <p>See <a href="#phase-1-tiles">Phase 1 orthomosaic clipping</a> for the CLI commands and the paired MICA and Hyspec examples.</p>
         <h3 id="export-example">Export a vegetation map and a labelled point cloud</h3>
         <p>For the raster example, install <code>rasterio</code> and use one predictor tile already normalized and ordered for your checkpoint. Match the model variant, band count and architecture to the saved weights. The example uses M5 and a plain PyTorch state dict.</p>
         <div class="command" data-label="Export an FVC GeoTIFF"><pre><code>import numpy as np

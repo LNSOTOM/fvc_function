@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hyperFVC"
+version = "0.1.0"
+description = "Spectral segmentation components for fractional vegetation cover"
+requires-python = ">=3.10"
+dependencies = ["torch>=2.5.1"]
+
+[project.optional-dependencies]
+labels3d = ["fvc3d>=0.1.1"]
+onnx = ["onnx"]
+
+[project.scripts]
+hyperfvc = "hyperFVC.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["hyperFVC*"]
+
+[tool.setuptools.package-data]
+"hyperFVC.configs" = ["m1_to_m5/*.json"]

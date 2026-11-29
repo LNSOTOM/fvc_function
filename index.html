@@ -579,7 +579,7 @@ micromamba activate fvc_function</code></pre></div>
         </div>
         <p>Across the within-site configurations, M5 had the highest NPV F1 (0.496, up 0.148 from M1). M3 had the highest mean F1 (0.745) and mIoU (0.629). See the <a href="https://github.com/LNSOTOM/fvc_function/blob/main/phase_3_models/README_phase3.md#step-2-training">ablation notes</a> for the sensor profiles and patch scales.</p>
         <h3 id="experiments-external">Comparison with baseline methods</h3>
-        <p>The 296-band benchmark used identical spatial folds and held-out tiles for M5, a per-pixel Random Forest, plain U-Net M1, PCA-3 and PCA-10 U-Nets, and a published spectral–spatial CNN. M5 reached NPV F1 of 0.461, mean F1 of 0.705, and mIoU of 0.573. The comparison measures complete training pipelines, including M5’s NPV-weighted loss.</p>
+        <p>The 296-band benchmark used identical spatial folds and held-out tiles for M5, a per-pixel Random Forest, plain U-Net M1, PCA-3 and PCA-10 U-Nets, and a published spectral–spatial CNN. M5 reached NPV F1 of 0.461, mean F1 of 0.705, and mIoU of 0.573. The comparison measures complete training pipelines, including M5’s NPV-weighted loss. See the <a href="https://github.com/LNSOTOM/fvc_function/blob/main/future_work/random_forest_baseline/Scripts/rf_baseline_data_exploration.ipynb">external comparison notebook</a> for the saved figures and tables.</p>
         <h3 id="experiments-geographic">Geographic evaluation</h3>
         <p>Frozen source-site models were evaluated on five manually reviewed tiles from SASMDD0013. The highest zero-shot NPV F1 was 0.120 across the evaluated models. These results describe the five evaluated tiles. <a href="https://doi.org/10.31223/X5PV20">Read the preprint</a>.</p>
         <p><strong>Next.</strong> That completes the reproduction workflow. To use the models in your own code, install the <a href="#installation">hyperFVC package</a>.</p>
@@ -642,6 +642,7 @@ labelled_cloud = transfer_labels(
 )
 print(labelled_cloud.summary())</code></pre></div>
         <p>See the <a href="https://lnsotom.github.io/fvc_structure/#api-inputs">3D label-transfer input requirements</a> for coordinate systems and height above ground.</p>
+        <p><strong>Next.</strong> Check tensor shapes and class codes in <a href="#classes-data">Prepare inputs</a>.</p>
       </section>
 
       <section id="classes-data" class="phase">

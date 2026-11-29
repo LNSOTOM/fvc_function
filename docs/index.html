@@ -515,6 +515,7 @@ micromamba activate fvc_function</code></pre></div>
         <h3 id="setup-data">3. Configure data paths</h3>
         <p>Set the roots in <a href="https://github.com/LNSOTOM/fvc_function/blob/main/configs/paths.yaml"><code>configs/paths.yaml</code></a> or pass environment overrides such as <code>FVC_DATA_ROOT</code>.</p>
         <div class="command" data-label="Check data paths"><pre><code>python utils/fvc_paths.py --check</code></pre></div>
+        <p><a class="button" href="#phase-1">Continue to Phase 1</a></p>
       </section>
 
       <section id="phase-1" class="phase">
@@ -550,7 +551,9 @@ micromamba activate fvc_function</code></pre></div>
         <h3 id="phase-3-train">2. Select a sensor profile and train</h3>
         <p>Match bands, class codes and normalization to the profile. Use the <a href="https://github.com/LNSOTOM/fvc_function/blob/main/phase_3_models/README_RUNBOOK.md">training and inference runbook</a>.</p>
         <h3 id="phase-3-map">3. Run inference and evaluate</h3>
-        <p>Use a matching checkpoint to produce FVC class maps and uncertainty rasters. For edge deployment, see the runbook’s ONNX and TensorRT instructions.</p>
+        <p>Use a matching checkpoint to produce FVC class maps and uncertainty rasters.</p>
+        <p><strong>Edge deployment.</strong> Export a trained model to ONNX and build a TensorRT engine for an NVIDIA Jetson AGX Orin. In the paper, the FX10–FX17 model ran 1.70× faster as an FP16 TensorRT engine than as an FP32 one (9.62 vs 16.31 ms per tile), with 99.96% of pixel labels matching the PyTorch model. See the <a href="https://github.com/LNSOTOM/fvc_function/blob/main/jetsonOrinAGX/README_jetsonOrinAGX.md">Jetson guide</a>; this was benchmarked on the device, not flown.</p>
+        <p><strong>Next.</strong> Compare the trained models in the <a href="#experiments">benchmark</a>.</p>
       </section>
 
       <section id="experiments" class="phase">
@@ -573,11 +576,12 @@ micromamba activate fvc_function</code></pre></div>
             </tbody>
           </table>
         </div>
-        <p>Across the within-site configurations, M5 had the highest NPV F1 (0.496, up 0.148 from M1). M3 had the highest mean F1 (0.745) and mIoU (0.629). See the <a href="https://github.com/LNSOTOM/fvc_function/blob/main/README_POSTER.md">ablation notes</a> for the sensor profiles and patch scales.</p>
+        <p>Across the within-site configurations, M5 had the highest NPV F1 (0.496, up 0.148 from M1). M3 had the highest mean F1 (0.745) and mIoU (0.629). See the <a href="https://github.com/LNSOTOM/fvc_function/blob/main/phase_3_models/README_phase3.md#step-2-training">ablation notes</a> for the sensor profiles and patch scales.</p>
         <h3 id="experiments-external">Comparison with baseline methods</h3>
         <p>The 296-band benchmark used identical spatial folds and held-out tiles for M5, a per-pixel Random Forest, plain U-Net M1, PCA-3 and PCA-10 U-Nets, and a published spectral–spatial CNN. M5 reached NPV F1 of 0.461, mean F1 of 0.705, and mIoU of 0.573. The comparison measures complete training pipelines, including M5’s NPV-weighted loss.</p>
         <h3 id="experiments-geographic">Geographic evaluation</h3>
         <p>Frozen source-site models were evaluated on five manually reviewed tiles from SASMDD0013. The highest zero-shot NPV F1 was 0.120 across the evaluated models. These results describe the five evaluated tiles. <a href="https://doi.org/10.31223/X5PV20">Read the preprint</a>.</p>
+        <p><strong>Next.</strong> That completes the reproduction workflow. To use the models in your own code, install the <a href="#installation">hyperFVC package</a>.</p>
       </section>
 
       <section id="installation" class="phase">

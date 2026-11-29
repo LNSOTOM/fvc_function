@@ -1,0 +1,9 @@
+{
+  "model": {
+    "use_spectral_adapter": true,
+    "use_hierarchical_spectral_attention": true,
+    "use_spectral_fusion": true,
+    "use_spectral_transformer": false
+  },
+  "class_weights": null
+}

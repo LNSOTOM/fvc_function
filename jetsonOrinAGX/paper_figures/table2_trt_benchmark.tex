@@ -1,0 +1,16 @@
+\begin{table}
+\caption{TensorRT latency \& throughput on Jetson Orin AGX; pure FP16 rows are retained but marked invalid when parity produced NaN logits.}
+\label{tab:table2_trt_benchmark}
+\begin{tabular}{lllllll}
+\toprule
+sensor & precision & latency\_median\_ms & latency\_p99\_ms & throughput\_qps & build\_seconds & parity\_status \\
+\midrule
+FX10\_FX17 & fp16 & 5.080000 & 5.140000 & 264.000000 & 3.000000 & invalid\_nan\_logits \\
+FX10\_FX17 & fp16\_polydebug1 & 9.620000 & 9.850000 & 116.000000 & NaN & valid \\
+FX10\_FX17 & fp32 & 16.310000 & 16.410000 & 65.500000 & 3.000000 & valid \\
+MICA & fp16 & 14.350000 & 14.470000 & 71.200000 & 3.000000 & invalid\_nan\_logits \\
+MICA & fp16\_polydebug317 & 52.050000 & 52.670000 & 19.200000 & NaN & valid \\
+MICA & fp32 & 46.710000 & 46.780000 & 21.400000 & 9.300000 & valid \\
+\bottomrule
+\end{tabular}
+\end{table}

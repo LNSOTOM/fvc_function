@@ -1,0 +1,779 @@
+{
+  "schema_version": 1,
+  "captured_at": "2026-11-18T02:30:21.711627+00:00",
+  "modules": {
+    "paths": {
+      "symbols": [
+        {
+          "name": "PathResolutionError",
+          "line": 55
+        },
+        {
+          "name": "repo_root",
+          "line": 60
+        },
+        {
+          "name": "config",
+          "line": 73
+        },
+        {
+          "name": "root",
+          "line": 92
+        },
+        {
+          "name": "site",
+          "line": 145
+        },
+        {
+          "name": "layout",
+          "line": 177
+        },
+        {
+          "name": "resolve",
+          "line": 214
+        }
+      ],
+      "original_path": "/home/uqlsoto1/code_phd/fvc_function/utils/fvc_paths.py",
+      "sha256": "a8aad9e65afd7d4fb4d55bfa751aab5ee4f33e665053454b07cdd76e542e8274"
+    },
+    "labels": {
+      "symbols": [
+        {
+          "name": "msavi_bare_earth",
+          "line": 20
+        },
+        {
+          "name": "convert_labels",
+          "line": 43
+        },
+        {
+          "name": "batch_jobs",
+          "line": 146
+        },
+        {
+          "name": "main",
+          "line": 170
+        }
+      ],
+      "original_path": "/home/uqlsoto1/code_phd/fvc_function/phase_2_reference_data/step_2_fvc_classes_combined/rasterize_fvc_labels.py",
+      "sha256": "4e9711ede89c6f23d5ad22716a837d43d3b5214d22fcc4e590a7988edd9d656c"
+    },
+    "resample_labels": {
+      "symbols": [
+        {
+          "name": "find_reference_raster",
+          "line": 85
+        },
+        {
+          "name": "gdal_downsample_structure",
+          "line": 137
+        },
+        {
+          "name": "batch_downsample_and_remap",
+          "line": 502
+        },
+        {
+          "name": "post_check_alignment",
+          "line": 694
+        },
+        {
+          "name": "compare_direct_vs_chained_outputs",
+          "line": 757
+        }
+      ],
+      "original_path": "/home/uqlsoto1/code_phd/fvc_function/phase_2_reference_data/step_5_downsampling_labels/downsampling_labels_majvote.py",
+      "sha256": "5c1ef7ac87edc4464df39a0fbbefd7dccd9090d96efca1b2b83a872e1797f409"
+    },
+    "resolution": {
+      "symbols": [
+        {
+          "name": "windows_path_to_wsl",
+          "line": 30
+        },
+        {
+          "name": "default_output_path",
+          "line": 40
+        },
+        {
+          "name": "output_grid_for_resolution",
+          "line": 54
+        },
+        {
+          "name": "round_to_dtype",
+          "line": 63
+        },
+        {
+          "name": "copy_envi_tags",
+          "line": 76
+        },
+        {
+          "name": "downsample_micasense_5cm_to_10cm",
+          "line": 102
+        },
+        {
+          "name": "parse_args",
+          "line": 176
+        },
+        {
+          "name": "main",
+          "line": 196
+        }
+      ],
+      "original_path": "/home/uqlsoto1/code_phd/fvc_function/phase_1_image_processing/step_1_rasterReprojection/downsample_micasense_5cm_to_10cm.py",
+      "sha256": "e6a8151ec3b4e3dbd569b19f6aea5f7bc6002be2181ca2d1cfd434902aaf6795"
+    },
+    "patches": {
+      "symbols": [],
+      "original_path": "/home/uqlsoto1/code_phd/fvc_function/scripts/prepare_site1_patch_training.sh",
+      "sha256": "05f049095510244665476dfb4e481b5637cb1532becf1ce57ed6eec4a3b692b0"
+    },
+    "config": {
+      "symbols": [
+        {
+          "name": "get_num_classes_from_mask",
+          "line": 226
+        },
+        {
+          "name": "detect_image_channels",
+          "line": 1449
+        }
+      ],
+      "original_path": "/home/uqlsoto1/code_phd/fvc_function/phase_3_models/unet_site_models/config_param.py",
+      "sha256": "b530e41a400020479e9756f34dad050dbd35eb7d9eee5ce536b156daaab7ec9d"
+    },
+    "architecture": {
+      "symbols": [
+        {
+          "name": "report_gpu",
+          "line": 39
+        },
+        {
+          "name": "SpectralSE",
+          "line": 52
+        },
+        {
+          "name": "SpectralAdapter",
+          "line": 109
+        },
+        {
+          "name": "SpectralTransformer",
+          "line": 193
+        },
+        {
+          "name": "SpectralFeatureFusion",
+          "line": 268
+        },
+        {
+          "name": "DoubleConv",
+          "line": 293
+        },
+        {
+          "name": "UNetModel",
+          "line": 313
+        },
+        {
+          "name": "unet_model_print",
+          "line": 518
+        }
+      ],
+      "original_path": "/home/uqlsoto1/code_phd/fvc_function/phase_3_models/unet_site_models/model/unet_model_architecture.py",
+      "sha256": "ba07e9e586c264760362e6d3b7a4383f56c30edea62f11a7b6aadf299e42ac78"
+    },
+    "training": {
+      "symbols": [],
+      "original_path": "/home/uqlsoto1/code_phd/fvc_function/phase_3_models/unet_site_models/main_site_specific_models.py",
+      "sha256": "37a3d151f9a15b2b537e95777a47b1dd8f22cf4fd8ade56729b7d9aaf659fc7d"
+    },
+    "augmentation": {
+      "symbols": [
+        {
+          "name": "save_augmented_pair",
+          "line": 202
+        },
+        {
+          "name": "get_train_augmentation",
+          "line": 306
+        },
+        {
+          "name": "spectral_brightness_contrast_jitter",
+          "line": 423
+        },
+        {
+          "name": "per_band_gain_jitter",
+          "line": 452
+        },
+        {
+          "name": "random_gamma_jitter",
+          "line": 473
+        },
+        {
+          "name": "mild_gaussian_noise",
+          "line": 505
+        },
+        {
+          "name": "random_shadow_patch",
+          "line": 527
+        },
+        {
+          "name": "class_aware_shadow_hard_negative",
+          "line": 620
+        },
+        {
+          "name": "maybe_apply_class_aware_shadow_hard_negative",
+          "line": 697
+        },
+        {
+          "name": "global_gain_jitter",
+          "line": 717
+        },
+        {
+          "name": "get_val_augmentation",
+          "line": 757
+        },
+        {
+          "name": "augment_minority_classes",
+          "line": 1056
+        },
+        {
+          "name": "augment_minority_classes_pixel_level",
+          "line": 1143
+        }
+      ],
+      "original_path": "/home/uqlsoto1/code_phd/fvc_function/phase_3_models/unet_site_models/dataset/data_augmentation.py",
+      "sha256": "b7967cc3f1507b2e256c9001c02fc93b5fecbc199b8f874256740f574442834f"
+    },
+    "weights": {
+      "symbols": [
+        {
+          "name": "sha256",
+          "line": 20
+        },
+        {
+          "name": "read_metrics",
+          "line": 28
+        },
+        {
+          "name": "summarize",
+          "line": 47
+        },
+        {
+          "name": "prepare",
+          "line": 89
+        },
+        {
+          "name": "main",
+          "line": 162
+        }
+      ],
+      "original_path": "/home/uqlsoto1/code_phd/fvc_function/scripts/run_npv_weight_sensitivity.py",
+      "sha256": "1f3c94d4b4109ff9754d7c00583baa2d2ed565bc2e141f1e867066a5a582a6e1"
+    },
+    "rf_train": {
+      "symbols": [
+        {
+          "name": "read_split",
+          "line": 24
+        },
+        {
+          "name": "split_path",
+          "line": 35
+        },
+        {
+          "name": "load_labelled_pixels",
+          "line": 48
+        },
+        {
+          "name": "resolve_rows",
+          "line": 82
+        },
+        {
+          "name": "sample_training_pixels",
+          "line": 99
+        },
+        {
+          "name": "metrics_from_confusion",
+          "line": 145
+        },
+        {
+          "name": "evaluate_pairs",
+          "line": 191
+        },
+        {
+          "name": "flatten_metrics",
+          "line": 211
+        },
+        {
+          "name": "file_sha256",
+          "line": 226
+        },
+        {
+          "name": "write_csv",
+          "line": 234
+        },
+        {
+          "name": "summarize_test_rows",
+          "line": 243
+        },
+        {
+          "name": "run",
+          "line": 261
+        },
+        {
+          "name": "parse_args",
+          "line": 349
+        }
+      ],
+      "original_path": "/home/uqlsoto1/code_phd/fvc_function/future_work/random_forest_baseline/Scripts/run_random_forest_baseline.py",
+      "sha256": "68bd87142d510d4cbdd58c009d7e9ecbc742fe3e5ef5f14c83b5063b18b0b051"
+    },
+    "rf_zero": {
+      "symbols": [
+        {
+          "name": "main",
+          "line": 28
+        }
+      ],
+      "original_path": "/home/uqlsoto1/code_phd/fvc_function/future_work/random_forest_baseline/Scripts/evaluate_random_forest_zero_shot.py",
+      "sha256": "5b02bf12f53c8e6ae78d068ed465bf4055a77d81e0450b6ac69ebce6de696035"
+    },
+    "rf_few_shot": {
+      "symbols": [
+        {
+          "name": "sample_pixels",
+          "line": 35
+        },
+        {
+          "name": "main",
+          "line": 55
+        }
+      ],
+      "original_path": "/home/uqlsoto1/code_phd/fvc_function/future_work/random_forest_baseline/Scripts/adapt_random_forest_few_shot.py",
+      "sha256": "a63a6d5c3dd9860b698492f60fabf9556539f6a8683c2834aa80fd474ee22f90"
+    },
+    "finetune_site13": {
+      "symbols": [],
+      "original_path": "/home/uqlsoto1/code_phd/fvc_function/scripts/run_site13_mica_finetune.sh",
+      "sha256": "23c6bae531222e2549f1a1e0b3bb852b0ef7a92a02727e739abd5a1ac9f73ab5"
+    },
+    "rf_checkpoints": {
+      "symbols": [],
+      "original_path": "/home/uqlsoto1/code_phd/fvc_function/future_work/random_forest_baseline/Data/Model_pkls/README.md",
+      "sha256": "bc54b22474996f6f8372e2442a3b89faa0aa9b6e3e67bca325f47b5b91446555"
+    },
+    "pca": {
+      "symbols": [
+        {
+          "name": "split_image_names",
+          "line": 16
+        },
+        {
+          "name": "read_training_samples",
+          "line": 22
+        },
+        {
+          "name": "transform_tile",
+          "line": 51
+        },
+        {
+          "name": "main",
+          "line": 70
+        }
+      ],
+      "original_path": "/home/uqlsoto1/code_phd/fvc_function/scripts/generate_fold_specific_pca10.py",
+      "sha256": "b40c2a4761e9d6b7a7896c7f9d2f15f7f5470aa0cdb926c2e0c62d7552162aee"
+    },
+    "ss3fcn": {
+      "symbols": [
+        {
+          "name": "SS3FCN",
+          "line": 32
+        }
+      ],
+      "original_path": "/home/uqlsoto1/code_phd/fvc_function/phase_3_models/unet_site_models/model/ss3fcn.py",
+      "sha256": "538a4b1792b73c400772f11bde3db1db6a83ba1504b8d36acc7138bf4c3f9da3"
+    },
+    "inference": {
+      "symbols": [
+        {
+          "name": "run_streaming_inference",
+          "line": 253
+        },
+        {
+          "name": "build_parser",
+          "line": 434
+        },
+        {
+          "name": "main",
+          "line": 462
+        }
+      ],
+      "original_path": "/home/uqlsoto1/code_phd/fvc_function/phase_3_models/unet_site_models/inference_FVCmapping_streaming.py",
+      "sha256": "2042fb767801e7854593915106d753a5361b2d62ef0c9a38df8cc803c90ba220"
+    },
+    "uncertainty": {
+      "symbols": [
+        {
+          "name": "run_tile_uncertainty",
+          "line": 57
+        },
+        {
+          "name": "build_parser",
+          "line": 165
+        },
+        {
+          "name": "main",
+          "line": 180
+        }
+      ],
+      "original_path": "/home/uqlsoto1/code_phd/fvc_function/phase_3_models/unet_site_models/inference_tile_uncertainty_streaming.py",
+      "sha256": "99bd6d7faf37e4ddfbb30dd5d0b137ba8b5a9f25ad7e22e51ce91eb1cf7e140b"
+    },
+    "external": {
+      "symbols": [
+        {
+          "name": "main",
+          "line": 92
+        }
+      ],
+      "original_path": "/home/uqlsoto1/code_phd/fvc_function/phase_3_models/unet_site_models/metrics/evaluate_external_validation.py",
+      "sha256": "76fd149875e5f854feaf4da1be5a5765744c0bc56b98d5c67c1d9ceb3b29d081"
+    },
+    "spectra": {
+      "symbols": [
+        {
+          "name": "InputPair",
+          "line": 38
+        },
+        {
+          "name": "read_wavelengths",
+          "line": 66
+        },
+        {
+          "name": "parse_class_labels",
+          "line": 109
+        },
+        {
+          "name": "parse_wavelength_targets",
+          "line": 133
+        },
+        {
+          "name": "nearest_wavelength_bands",
+          "line": 145
+        },
+        {
+          "name": "discover_prediction_rasters",
+          "line": 175
+        },
+        {
+          "name": "find_hyperspectral_for_prediction",
+          "line": 223
+        },
+        {
+          "name": "build_input_pairs",
+          "line": 288
+        },
+        {
+          "name": "summarize_mean_spectra",
+          "line": 444
+        },
+        {
+          "name": "write_plot",
+          "line": 507
+        },
+        {
+          "name": "write_boxplot",
+          "line": 557
+        },
+        {
+          "name": "write_violin_plot",
+          "line": 604
+        },
+        {
+          "name": "parse_args",
+          "line": 655
+        },
+        {
+          "name": "main",
+          "line": 723
+        }
+      ],
+      "original_path": "/home/uqlsoto1/code_phd/fvc_function/phase_3_models/unet_site_models/post_inference/cnn_class_mean_spectra.py",
+      "sha256": "1d99501e154affbcab3f67d3409038f7d4adfff6e9d2189d5480d6b0f3004e4d"
+    },
+    "indices": {
+      "symbols": [
+        {
+          "name": "plot_index_names",
+          "line": 68
+        },
+        {
+          "name": "read_wavelengths",
+          "line": 107
+        },
+        {
+          "name": "nearest_band",
+          "line": 142
+        },
+        {
+          "name": "safe_divide",
+          "line": 147
+        },
+        {
+          "name": "normalized_difference",
+          "line": 154
+        },
+        {
+          "name": "discover_prediction_tiles",
+          "line": 158
+        },
+        {
+          "name": "tile_stem_from_prediction",
+          "line": 162
+        },
+        {
+          "name": "stitch_patch_predictions",
+          "line": 169
+        },
+        {
+          "name": "load_prediction_for_tile",
+          "line": 232
+        },
+        {
+          "name": "find_predictor_tile",
+          "line": 249
+        },
+        {
+          "name": "find_mask_tile",
+          "line": 267
+        },
+        {
+          "name": "build_band_selection",
+          "line": 319
+        },
+        {
+          "name": "fill_missing_inside_footprint",
+          "line": 337
+        },
+        {
+          "name": "read_required_bands",
+          "line": 350
+        },
+        {
+          "name": "compute_indices",
+          "line": 380
+        },
+        {
+          "name": "robust_norm",
+          "line": 407
+        },
+        {
+          "name": "save_single_band_geotiff",
+          "line": 417
+        },
+        {
+          "name": "save_class_geotiff",
+          "line": 431
+        },
+        {
+          "name": "write_tile_preview",
+          "line": 444
+        },
+        {
+          "name": "write_tile_maps",
+          "line": 487
+        },
+        {
+          "name": "write_pixel_violin_plots",
+          "line": 505
+        },
+        {
+          "name": "summarize_tile",
+          "line": 639
+        },
+        {
+          "name": "write_boxplots",
+          "line": 758
+        },
+        {
+          "name": "parse_args",
+          "line": 851
+        },
+        {
+          "name": "main",
+          "line": 896
+        }
+      ],
+      "original_path": "/home/uqlsoto1/code_phd/fvc_function/phase_3_models/unet_site_models/post_inference/spectral_index_class_distribution.py",
+      "sha256": "c7879cc3da1d321fa9ce20d27350f45f38cf59a47345fd26aa20aef958d8a4ef"
+    },
+    "importance": {
+      "symbols": [
+        {
+          "name": "run",
+          "line": 235
+        },
+        {
+          "name": "parse_args",
+          "line": 362
+        }
+      ],
+      "original_path": "/home/uqlsoto1/code_phd/fvc_function/phase_3_models/unet_site_models/post_inference/spectral_relevance_best_model.py",
+      "sha256": "6d8dac864af96b98cd24f07448f9f64d591b4946a82bf75ae2c9d348ddcdff47"
+    },
+    "permutation": {
+      "symbols": [
+        {
+          "name": "assign_regions",
+          "line": 96
+        },
+        {
+          "name": "wavelength_windows",
+          "line": 229
+        },
+        {
+          "name": "per_band_regions",
+          "line": 249
+        },
+        {
+          "name": "run",
+          "line": 258
+        },
+        {
+          "name": "parse_args",
+          "line": 440
+        }
+      ],
+      "original_path": "/home/uqlsoto1/code_phd/fvc_function/phase_3_models/unet_site_models/post_inference/spectral_permutation_importance.py",
+      "sha256": "9f5f2b52e6aabedc2c00235f8d3dcfe344d2695af48d9a5ba71fe9aa19493494"
+    },
+    "stratified": {
+      "symbols": [
+        {
+          "name": "read_wavelengths",
+          "line": 70
+        },
+        {
+          "name": "parse_class_labels",
+          "line": 107
+        },
+        {
+          "name": "SpectraAccumulator",
+          "line": 118
+        },
+        {
+          "name": "run",
+          "line": 212
+        },
+        {
+          "name": "build_parser",
+          "line": 396
+        },
+        {
+          "name": "main",
+          "line": 430
+        }
+      ],
+      "original_path": "/home/uqlsoto1/code_phd/fvc_function/phase_3_models/unet_site_models/post_inference/uncertainty_stratified_spectra.py",
+      "sha256": "aa4bb870955f58a4fa32480fba29b63f9f6bd7d9f4d9d5bcafe3dd010c76d999"
+    },
+    "onnx": {
+      "symbols": [],
+      "original_path": "/home/uqlsoto1/code_phd/fvc_function/scripts/export_hyspec_best_onnx_docker.sh",
+      "sha256": "2e9d110d1877aaaaf19e8bf9751a7e0c90f8b6eafa14030a062893b6334d402a"
+    },
+    "trt": {
+      "symbols": [
+        {
+          "name": "RunResult",
+          "line": 41
+        },
+        {
+          "name": "find_onnx",
+          "line": 58
+        },
+        {
+          "name": "parse_trtexec_log",
+          "line": 65
+        },
+        {
+          "name": "run_one",
+          "line": 80
+        },
+        {
+          "name": "main",
+          "line": 135
+        }
+      ],
+      "original_path": "/home/uqlsoto1/code_phd/fvc_function/jetsonOrinAGX/scripts/build_and_benchmark_trt.py",
+      "sha256": "d2480119c04aa2e9e76e5ecc7220ff3e25f910de359f2363fc14d0ca2b22641d"
+    },
+    "trt_precision": {
+      "symbols": [
+        {
+          "name": "postprocess",
+          "line": 8
+        }
+      ],
+      "original_path": "/home/uqlsoto1/code_phd/fvc_function/jetsonOrinAGX/scripts/trt_force_last_layers_fp32.py",
+      "sha256": "ed523ca9780e4a861df10e268a5c6432db319b2d58de17f340d6a6a33c804e94"
+    },
+    "trt_parity": {
+      "symbols": [],
+      "original_path": "/home/uqlsoto1/code_phd/fvc_function/jetsonOrinAGX/notebooks/03_trt_parity.ipynb",
+      "sha256": "5ab70099028c1b4e039a9829f9d55cc7c23c4aba3eceffd9a8416b7aefdd6254"
+    }
+  },
+  "checkpoints": [
+    {
+      "run": "FX10-FX17 RF local fold models",
+      "family": "Random Forest",
+      "origin": "Original repository (not bundled)",
+      "location": "/home/uqlsoto1/code_phd/fvc_function/future_work/random_forest_baseline/Data/Model_pkls",
+      "selection_manifest": "",
+      "provenance": null,
+      "files": [
+        {
+          "name": "random_forest_fold_0.joblib",
+          "bytes": 123242918,
+          "modified_utc": "2026-10-31T06:53:35.957363+00:00"
+        },
+        {
+          "name": "random_forest_fold_1.joblib",
+          "bytes": 118940256,
+          "modified_utc": "2026-10-31T06:53:36.401398+00:00"
+        },
+        {
+          "name": "random_forest_fold_2.joblib",
+          "bytes": 130212289,
+          "modified_utc": "2026-10-31T06:53:36.887014+00:00"
+        }
+      ]
+    }
+  ],
+  "examples": {
+    "rf": {
+      "kind": "image",
+      "path": "assets/rf_baseline_data_exploration/cell_011_output_00.png",
+      "sha256": "1918cecbaf3dd6108ca3bde8e5ebeb44b206f5dc57471c86eac9157f32fde5cf",
+      "source": "future_work/random_forest_baseline/Scripts/rf_baseline_data_exploration.ipynb",
+      "cell": 12
+    },
+    "rf_zero": {
+      "kind": "image",
+      "path": "assets/rf_baseline_data_exploration/cell_015_output_00.png",
+      "sha256": "b455bc4aa35b2dc3acb26ca302a8bb8d19549905dbed5ce797c34152b2a0f10f",
+      "source": "future_work/random_forest_baseline/Scripts/rf_baseline_data_exploration.ipynb",
+      "cell": 16
+    },
+    "augmentation": {
+      "kind": "image",
+      "path": "assets/augmentation_inspection/cell_007_output_00.png",
+      "sha256": "3446ee9ea4064393d1a12425f3e80ab75e76e43df399972e374d1209e5dc0441",
+      "source": "phase_3_models/unet_site_models/notebooks/augmentation_inspection.ipynb",
+      "cell": 8
+    }
+  },
+  "local_rf_status": "present at capture",
+  "windows_status": "not inspected (no --windows-data-root)",
+  "scope": "Run folders plus immediate fold/onnx_exports/trt_engines/checkpoints children; no recursive augmentation scan."
+}

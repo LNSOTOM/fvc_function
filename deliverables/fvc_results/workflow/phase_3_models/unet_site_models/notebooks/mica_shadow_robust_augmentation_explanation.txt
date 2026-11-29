@@ -1,0 +1,97 @@
+MICA Multispectral Shadow-Robust Augmentation Explanation
+=========================================================
+
+For the MICA multispectral shadow-robust path, these are all image-side augmentations. The mask stays the same because the label is still the same ground truth class.
+
+This applies to the MICA shadow-robust run settings:
+
+ENABLE_SHADOW_ROBUST_AUGMENTATION=1
+SENSOR_PROFILE=mica_aug_spec_transformer
+
+
+global_gain_jitter
+------------------
+
+This multiplies all valid pixels and all bands by one small random gain.
+
+Formula:
+
+R_prime = g * R
+
+where g is around 0.95 to 1.05.
+
+Meaning: the whole tile becomes slightly brighter or darker. It mimics small exposure, illumination, or calibration changes.
+
+
+per_band_gain_jitter
+--------------------
+
+This multiplies each band by its own small random gain.
+
+Formula:
+
+R_prime_b = g_b * R_b
+
+where each band b gets its own g_b, around 0.92 to 1.08.
+
+Meaning: it changes the spectral balance a little. This helps the model avoid depending too strongly on one exact band ratio.
+
+
+random_gamma_jitter
+-------------------
+
+This applies a nonlinear brightness curve to valid positive values.
+
+Meaning: it changes midtones more than the darkest or brightest values. It can make image contrast look slightly different, similar to different illumination response or camera processing.
+
+
+mild_gaussian_noise
+-------------------
+
+This adds small random noise to valid pixels.
+
+Formula:
+
+R_prime = R + epsilon
+
+where epsilon is small Gaussian noise.
+
+Meaning: it makes the model less sensitive to tiny sensor noise or raster value noise.
+
+
+random_shadow_patch
+-------------------
+
+This darkens one random rectangular region across all bands.
+
+Formula:
+
+R_prime = d * R
+
+where d is around 0.35 to 0.75.
+
+Meaning: this is the most direct artificial shadow simulation. It creates a darker patch in the predictor image, while the mask labels stay unchanged.
+
+
+maybe_apply_class_aware_shadow_hard_negative(aug_image_np, aug_mask_np)
+-----------------------------------------------------------------------
+
+This is the most targeted shadow-robust augmentation. It uses the mask to find specific classes, by default:
+
+0 = BE
+2 = PV
+
+Then it darkens only those labelled pixels in a patch, while keeping their labels unchanged.
+
+Meaning: it teaches the model that dark BE or dark PV is still BE/PV, not automatically NPV. That is useful because shadows can make green or bare areas look darker and more NPV-like.
+
+
+Simple Summary
+--------------
+
+global_gain_jitter: whole image brightness
+per_band_gain_jitter: band-by-band spectral balance
+random_gamma_jitter: nonlinear contrast/brightness
+mild_gaussian_noise: sensor noise robustness
+random_shadow_patch: generic fake shadow
+class-aware shadow hard negative: targeted shadow on BE/PV so the model does not confuse shadow with NPV

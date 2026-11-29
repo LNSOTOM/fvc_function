@@ -1,0 +1,109 @@
+
+
+#%%
+import os
+import rasterio
+import numpy as np
+
+input_path = "/media/laura/8402326D023263F8/calperumResearch/SASMDD0013/20240310/imagery/hyspec/FX10/Calperum_FX10_flight5_mosaic_CC_Registered_refl"
+
+output_path = "/media/laura/8402326D023263F8/calperumResearch/SASMDD0013/20240310/imagery/hyspec/FX10/data_int16/Calperum_FX10_int16.dat"
+
+os.makedirs(os.path.dirname(output_path), exist_ok=True)
+
+scale_factor = 10000
+nodata_out = -1
+
+with rasterio.open(input_path) as src:
+    data = src.read()
+    nodata_in = src.nodata
+
+    print("Input dtype:", data.dtype)
+
+    # Mask invalid
+    invalid = np.isnan(data)
+    if nodata_in is not None:
+        invalid |= (data == nodata_in)
+
+    # Scale
+    scaled = np.where(
+        invalid,
+        nodata_out,
+        np.clip(np.round(data * scale_factor), -32768, 32767)
+    ).astype(np.int16)
+
+    profile = src.profile.copy()
+    profile.update(
+        driver="ENVI",
+        dtype="int16",
+        nodata=nodata_out,
+        interleave="pixel"   # 🔥 matches hyperspectral (BIP)
+    )
+
+    with rasterio.open(output_path, "w", **profile) as dst:
+        dst.write(scaled)
+        dst.update_tags(ns="ENVI", reflectance_scale_factor=10000.0)
+
+print("Saved:", output_path)
+
+
+#%%
+import os
+import rasterio
+import numpy as np
+
+input_path = "/media/laura/8402326D023263F8/calperumResearch/SASMDD0013/20240310/imagery/hyspec/FX10/Calperum_FX10_flight5_mosaic_CC_Registered_refl"
+reference_path = "/media/laura/8402326D023263F8/calperumResearch/site1_1_DD0001/hypspec/FX10__20240316_Calperum_SASMDD0001_Mosaic_refl.dat"
+output_path = "/media/laura/8402326D023263F8/calperumResearch/SASMDD0013/20240310/imagery/hyspec/FX10/data_int16/Calperum_FX10_flight5_mosaic_CC_Registered_refl_int16.dat"
+
+os.makedirs(os.path.dirname(output_path), exist_ok=True)
+
+scale_factor = 10000
+nodata_out = -1
+
+with rasterio.open(reference_path) as ref:
+    ref_crs = ref.crs
+
+print("Reference CRS:", ref_crs)
+
+with rasterio.open(input_path) as src:
+    print("Input dtype:", src.dtypes)
+    print("Input CRS before:", src.crs)
+    print("Width, Height, Bands:", src.width, src.height, src.count)
+
+    profile = src.profile.copy()
+    profile.update(
+        driver="ENVI",
+        dtype="int16",
+        nodata=nodata_out,
+        interleave="pixel",   # BIP
+        crs=ref_crs
+    )
+
+    with rasterio.open(output_path, "w", **profile) as dst:
+        for i in range(1, src.count + 1):
+            band = src.read(i)
+            nodata_in = src.nodata
+
+            invalid = np.isnan(band)
+            if nodata_in is not None:
+                invalid |= (band == nodata_in)
+
+            scaled = np.where(
+                invalid,
+                nodata_out,
+                np.clip(np.round(band * scale_factor), -32768, 32767)
+            ).astype(np.int16)
+
+            dst.write(scaled, i)
+
+        dst.update_tags(ns="ENVI", reflectance_scale_factor=10000.0)
+
+print("Saved:", output_path)
+
+with rasterio.open(output_path) as check:
+    print("Output CRS:", check.crs)
+    print("Output dtype:", check.dtypes)
+    print("Output nodata:", check.nodata)
+    print("Output interleave:", check.profile.get("interleave"))
+# %%

@@ -1,0 +1,80 @@
+15-tile block cross-validation split
+Generated: 2026-05-14
+
+This split uses pure block cross-validation. No train-only protected tile IDs are active.
+Fixed split counts are grouped by parent tile ID, so all patches from the same parent tile stay in the same train, validation, or test split.
+
+Applies directly to these 15-tile source products:
+- FX10_s304
+- FX17_s304
+- FX10_FX17_s304
+- MICA_source614_optional
+
+Normal MICA training uses the exported 304-patch product instead:
+- MICA_s304_crop608
+- 135 patches total
+- 9 patches from each of the same 15 parent tile IDs
+- Its patch-level split is listed separately below
+
+All 15 tile IDs:
+22, 25, 26, 34, 54, 55, 65, 71, 93, 96, 109, 113, 157, 182, 205
+
+Split settings:
+- NUM_BLOCKS=3
+- AUTO_BALANCE_BLOCKS=1
+- BLOCK_BALANCE_MAX_DIFF=1
+- GROUP_SPLIT_BY_TILE_ID=1
+- FIXED_TRAIN_TILE_COUNT=8
+- FIXED_VAL_TILE_COUNT=3
+- FIXED_TEST_TILE_COUNT=4
+- train_only_tiles.txt is empty, so no tiles are forced into training
+- For 15 source tiles, each fold is 8 train, 3 validation, 4 test
+
+Block 0
+Train (8): 54, 65, 71, 93, 96, 109, 113, 157
+Validation (3): 34, 182, 205
+Test (4): 22, 25, 26, 55
+
+Block 1
+Train (8): 22, 25, 26, 34, 54, 65, 96, 205
+Validation (3): 55, 93, 109
+Test (4): 71, 113, 157, 182
+
+Block 2
+Train (8): 22, 25, 26, 54, 55, 113, 182, 205
+Validation (3): 71, 109, 157
+Test (4): 34, 65, 93, 96
+
+MICA_s304_crop608 patch-level split
+
+MICA_s304_crop608 input path:
+/media/laura/8402326D023263F8/calperumResearch/site1_1_DD0001/inputs/predictors/tiles_304_crop608_ov152/multispec/res_05/raw/tiles_multispectral_int16_envi_304_crop608_ov152
+
+Patch count:
+- 135 patches total
+- 9 patches per parent tile ID
+- Parent tile IDs: 22, 25, 26, 34, 54, 55, 65, 71, 93, 96, 109, 113, 157, 182, 205
+
+Block 0 MICA_s304_crop608
+Train patches (72), parent IDs: 55, 65, 93, 109, 113, 157, 182, 205
+Train patch counts by parent: 55:9, 65:9, 93:9, 109:9, 113:9, 157:9, 182:9, 205:9
+Validation patches (27), parent IDs: 34, 54, 96
+Validation patch counts by parent: 34:9, 54:9, 96:9
+Test patches (36), parent IDs: 22, 25, 26, 71
+Test patch counts by parent: 22:9, 25:9, 26:9, 71:9
+
+Block 1 MICA_s304_crop608
+Train patches (72), parent IDs: 22, 25, 26, 34, 54, 65, 96, 182
+Train patch counts by parent: 22:9, 25:9, 26:9, 34:9, 54:9, 65:9, 96:9, 182:9
+Validation patches (27), parent IDs: 55, 93, 109
+Validation patch counts by parent: 55:9, 93:9, 109:9
+Test patches (36), parent IDs: 71, 113, 157, 205
+Test patch counts by parent: 71:9, 113:9, 157:9, 205:9
+
+Block 2 MICA_s304_crop608
+Train patches (72), parent IDs: 22, 25, 26, 54, 55, 113, 182, 205
+Train patch counts by parent: 22:9, 25:9, 26:9, 54:9, 55:9, 113:9, 182:9, 205:9
+Validation patches (27), parent IDs: 71, 109, 157
+Validation patch counts by parent: 71:9, 109:9, 157:9
+Test patches (36), parent IDs: 34, 65, 93, 96
+Test patch counts by parent: 34:9, 65:9, 93:9, 96:9

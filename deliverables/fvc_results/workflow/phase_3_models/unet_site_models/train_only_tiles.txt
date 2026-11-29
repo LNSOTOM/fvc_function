@@ -1,0 +1,2 @@
+# Optional tile IDs that must stay in training only for every block split.
+# Leave empty for pure block cross-validation.

@@ -1,0 +1,16 @@
+\begin{table}
+\caption{TensorRT parity vs PyTorch reference.}
+\label{tab:table3_trt_parity}
+\begin{tabular}{llllllllllllll}
+\toprule
+sensor & backend & max\_abs\_err & mean\_abs\_err & argmax\_agree\_\% & finite\_argmax\_agree\_\% & finite\_fraction & nan\_fraction & inf\_fraction & valid\_pixel\_fraction & iou\_BE & iou\_NPV & iou\_PV & mean\_iou \\
+\midrule
+FX10\_FX17 & onnxrt & 0.00e+00 & 0.00e+00 & 100.000000 & 100.000000 & 1.000000 & 0.000000 & 0.000000 & 1.000000 & 1.000000 & 1.000000 & 1.000000 & 1.000000 \\
+FX10\_FX17 & trt\_fp16\_polydebug1 & 1.80e-02 & 1.50e-03 & 99.963600 & 99.963600 & 1.000000 & 0.000000 & 0.000000 & 1.000000 & 0.999400 & 0.998200 & 0.999500 & 0.999100 \\
+FX10\_FX17 & trt\_fp32 & 5.62e-05 & 5.04e-06 & 100.000000 & 100.000000 & 1.000000 & 0.000000 & 0.000000 & 1.000000 & 1.000000 & 1.000000 & 1.000000 & 1.000000 \\
+MICA & onnxrt & 0.00e+00 & 0.00e+00 & 100.000000 & 100.000000 & 1.000000 & 0.000000 & 0.000000 & 1.000000 & 1.000000 & 1.000000 & 1.000000 & 1.000000 \\
+MICA & trt\_fp16\_polydebug317 & 1.23e-02 & 4.20e-04 & 99.993300 & 99.993300 & 1.000000 & 0.000000 & 0.000000 & 1.000000 & 0.999900 & 0.999600 & 0.999900 & 0.999800 \\
+MICA & trt\_fp32 & 1.73e-03 & 6.05e-05 & 99.998700 & 99.998700 & 1.000000 & 0.000000 & 0.000000 & 1.000000 & 1.000000 & 0.999900 & 1.000000 & 1.000000 \\
+\bottomrule
+\end{tabular}
+\end{table}

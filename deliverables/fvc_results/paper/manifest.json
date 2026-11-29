@@ -1,0 +1,87 @@
+{
+  "created_at": "2026-11-18T00:41:00.315374+00:00",
+  "tex_sha256": "590d789db17402e8cd88de3f6377a9af5b2f3a5b0bbe58424255b2c81d2f1d55",
+  "pdf_sha256": "774dab2f31518be3084a91b7816ecbac869b745265455a89d66aee23f63bf2fc",
+  "tex_modified_utc": "2026-11-02T00:51:29.230142+00:00",
+  "pdf_modified_utc": "2026-11-01T14:32:59.809715+00:00",
+  "figures": {
+    "study_area": {
+      "source": "docs/study_area_paper3.png",
+      "label": "fig:1ocationStudy",
+      "path": "figures/study_area_paper3.png",
+      "sha256": "e490a194098d540fd598a27e1c223cf6bcc7a4083b2e180d9292ddf34e1ab966"
+    },
+    "study_sites": {
+      "source": "docs/studySites_paper3.png",
+      "label": "fig:studyArea_sites",
+      "path": "figures/studySites_paper3.png",
+      "sha256": "bd551f9298dc9236dd2a7302f09721110442e1bbbacd38ca85df2d8cdf5c3c4d"
+    },
+    "classes": {
+      "source": "docs/spectrum_FVCclasses.png",
+      "label": "fig:spectral_structure_fvcClasses",
+      "path": "figures/spectrum_FVCclasses.png",
+      "sha256": "d2f3808328c53006f93920bf080493741f2fab96df42d5fdff6f2701bc847d02"
+    },
+    "ablation_npv": {
+      "source": "docs/npv_f1_model_variant_heatmap.png",
+      "label": "fig:within_site_npv_f1_miou_heatmaps",
+      "path": "figures/npv_f1_model_variant_heatmap.png",
+      "sha256": "bda9c36f79e6200835c0c21d712ae9716529d9c43bd157c4c40463a36653bce2"
+    },
+    "ablation_miou": {
+      "source": "docs/miou_model_variant_heatmap.png",
+      "label": "fig:within_site_npv_f1_miou_heatmaps",
+      "path": "figures/miou_model_variant_heatmap.png",
+      "sha256": "6ed00c3d37bc23fed336cbbdec45cd7ae69cc14b1cf255246d05a8b42ad895c2"
+    },
+    "patches": {
+      "source": "docs/tile65_fx10_fx17_patch_scale_m1_m3_m5_mc_uncertainty.png",
+      "label": "fig:within_site_patchscale_variant_mc",
+      "path": "figures/tile65_fx10_fx17_patch_scale_m1_m3_m5_mc_uncertainty.png",
+      "sha256": "fc9b43cd25f9aae77dc752a5c65d851c94ed58fc98b069302b9df495e904a625"
+    },
+    "within_site": {
+      "source": "docs/inference_sensors.png",
+      "label": "fig:within_site_mica_vs_fx10fx17",
+      "path": "figures/inference_sensors.png",
+      "sha256": "71a4519be176e0abb88c381d65b5e65bf9c1fe8b5cab1aa96cd9a1d2eb2bc7a1"
+    },
+    "uncertainty": {
+      "source": "docs/inference_sensors_monteCarlo.png",
+      "label": "fig:within_site_mica_vs_fx10fx17_uncertainty",
+      "path": "figures/inference_sensors_monteCarlo.png",
+      "sha256": "5bbbf7837e4c31c31b4c356ccdc79b4717eb8bb397f3c608f46650ec369eaa96"
+    },
+    "transfer": {
+      "source": "docs/inference_newSite_sensors.png",
+      "label": "fig:cross_site_patchscale_m5",
+      "path": "figures/inference_newSite_sensors.png",
+      "sha256": "67d6d653ee517ceb69fa28ea9391b6bf2f631c8177cd63348b5baf68f1ae212a"
+    },
+    "spectra": {
+      "source": "docs/spectral_cnn.png",
+      "label": "fig:spectral_response",
+      "path": "figures/spectral_cnn.png",
+      "sha256": "850eb7de5cb42f97f574e38530630d12c315fed9457a138c2a5d0728dcac65c3"
+    },
+    "indices": {
+      "source": "docs/tiles_hyperspectral_65_spectral_indices_normalised.png",
+      "label": "fig:spectral_index_maps",
+      "path": "figures/tiles_hyperspectral_65_spectral_indices_normalised.png",
+      "sha256": "4db62a7bb99575cc231a8b91c061d4d354118afc2f70eca0f00ca85669c78293"
+    },
+    "importance": {
+      "source": "docs/mica_hyspec_overall_top_class_relevance_bands_bar.png",
+      "label": "fig:class_wise_spectral_importance",
+      "path": "figures/mica_hyspec_overall_top_class_relevance_bands_bar.png",
+      "sha256": "4c52d989e41bde2f6242d6e4c2be5c38ff8eaae446682700d066166f9cd676a0"
+    },
+    "deployment": {
+      "source": "docs/speed_vs_parity_tradeoff.png",
+      "label": "fig:tensorRT_speed_parity",
+      "path": "figures/speed_vs_parity_tradeoff.png",
+      "sha256": "b52ba7585fb4f88010e7b30b8f6132b8aa0360a0cf6847ef535bb04010804d5c"
+    }
+  }
+}

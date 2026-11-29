@@ -498,6 +498,7 @@
         </div>
         <h3 id="framework-integrations">Optional external integrations</h3>
         <p>Package adapters can connect compatible third-party PyTorch encoders and segmentation models. Check their input channels and output format before integration.</p>
+        <p><strong>Next.</strong> <a href="#setup">Set up the environment</a> to reproduce the paper, or install the <a href="#installation">hyperFVC package</a> to use the models in your own code.</p>
       </section>
 
       <section id="setup" class="phase">
@@ -592,12 +593,13 @@ micromamba activate fvc_function</code></pre></div>
 hyperfvc variant M5</code></pre></div>
         <h3 id="installation-development-version">Development version</h3>
         <p>The editable install uses your local checkout. Install <code>.[onnx]</code> for ONNX export or <code>.[labels3d]</code> for optional LiDAR label transfer.</p>
+        <p><strong>Next.</strong> Build your first model in the <a href="#python-api">quick start</a>.</p>
       </section>
 
       <section id="python-api" class="phase">
         <div class="phase-label">Package | Quick start</div>
         <h2>Build a spectral U-Net</h2>
-        <p>Create a five-band, three-class M5 model. Load matching trained weights before inference.</p>
+        <p>Create a five-band, three-class M5 model. Load matching trained weights before inference. If you haven’t installed the package yet, see <a href="#installation">Install hyperFVC</a>.</p>
         <div class="command" data-label="Create an M5 model"><pre><code>from hyperFVC.configs import load_variant
 from hyperFVC.segmentation.unet import UNetModel
 
@@ -649,11 +651,13 @@ print(labelled_cloud.summary())</code></pre></div>
         <p>Pass normalized tensors in <code>(batch, bands, height, width)</code> order. Use the checkpoint’s band order and normalization.</p>
         <h3 id="api-classes">Class codes</h3>
         <p>The three-class presets use BE = 0, NPV = 1 and PV = 2. M3 and M5 provide weights <code>[1, 2, 1]</code> for the loss.</p>
+        <p><strong>Next.</strong> Look up signatures and arguments in the <a href="#api-reference">API reference</a>.</p>
       </section>
 
       <section id="api-reference" class="phase">
         <div class="phase-label">Package | API reference</div>
         <h2>hyperFVC Python API</h2>
+        <p>The main entry points, grouped by task. For a complete example, start with the <a href="#python-api">quick start</a>; for tensor shapes and class codes, see <a href="#classes-data">Prepare inputs</a>.</p>
         <h3 id="api-segmentation">Segmentation and presets</h3>
         <div class="api-entry">
           <h4><code>hyperFVC.configs.load_variant</code></h4>

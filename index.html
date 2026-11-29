@@ -770,11 +770,23 @@ uncertainty = mc_dropout_uncertainty(
           <a href="figures/internal-ablation-scores.webp?v=paper-palette"><img src="figures/internal-ablation-scores.webp?v=paper-palette" width="1344" height="511" loading="lazy" alt="NPV F1, mean F1, and mIoU for variants M1 to M5. M5 leads in NPV F1. M3 leads in mean F1 and mIoU."></a>
           <figcaption><strong>Within-site ablation scores.</strong> Scores average the within-site sensor and patch-size configurations for each variant.</figcaption>
         </figure>
+        <figure id="experiments-classwise-f1">
+          <a href="figures/classwise_f1_by_sensor_variant_bar.png"><img src="figures/classwise_f1_by_sensor_variant_bar.png" width="3390" height="2949" loading="lazy" alt="BE, NPV, and PV F1 score for M1–M5, with a mean F1 line. Panels show MICA, FX10–FX17, FX10, and FX17."></a>
+          <figcaption><strong>Class-wise within-site F1 score (Appendix A.4).</strong> The bars show bare ground (BE), non-photosynthetic vegetation (NPV), and photosynthetic vegetation (PV). The line shows macro-averaged mean F1.</figcaption>
+        </figure>
+        <figure id="experiments-classwise-iou">
+          <a href="figures/classwise_iou_by_sensor_variant_bar.png"><img src="figures/classwise_iou_by_sensor_variant_bar.png" width="3390" height="2949" loading="lazy" alt="BE, NPV, and PV intersection-over-union (IoU) for M1–M5, with a mean IoU line. Panels show MICA, FX10–FX17, FX10, and FX17."></a>
+          <figcaption><strong>Class-wise within-site intersection-over-union (IoU) (Appendix A.5).</strong> The bars show bare ground (BE), non-photosynthetic vegetation (NPV), and photosynthetic vegetation (PV). The line shows macro-averaged mean IoU.</figcaption>
+        </figure>
         <h3 id="experiments-external">Comparison with baseline methods</h3>
         <p>The 296-band benchmark used identical spatial folds and held-out tiles for M5, a per-pixel Random Forest, plain U-Net M1, PCA-3 and PCA-10 U-Nets, and a published spectral–spatial CNN. M5 reached NPV F1 of 0.461, mean F1 of 0.705, and mIoU of 0.573. The comparison measures complete training pipelines, including M5’s NPV-weighted loss. See the <a href="https://github.com/LNSOTOM/fvc_function/blob/main/future_work/random_forest_baseline/Scripts/rf_baseline_data_exploration.ipynb">external comparison notebook</a> for the saved figures and tables.</p>
         <figure>
           <a href="figures/baseline-comparison-scores.webp?v=paper-palette"><img src="figures/baseline-comparison-scores.webp?v=paper-palette" width="1344" height="581" loading="lazy" alt="NPV F1, mean F1, and mIoU for M5 and five baselines on the combined FX10–FX17 input. M5 leads on all three displayed metrics."></a>
           <figcaption><strong>Held-out baseline comparison.</strong> Scores average the three held-out folds for the 296-band FX10–FX17 benchmark.</figcaption>
+        </figure>
+        <figure id="experiments-baseline-classwise">
+          <a href="figures/baseline-classwise-scores.svg"><img src="figures/baseline-classwise-scores.svg" width="920" height="590" loading="lazy" alt="Held-out F1 and IoU by class and model. SS3FCN leads for BE, M5 for NPV, and U-Net M1 for PV in both metrics."></a>
+          <figcaption><strong>Class-wise held-out scores.</strong> BE, NPV, and PV F1 and IoU for all six methods on the 296-band FX10–FX17 input.</figcaption>
         </figure>
         <h3 id="experiments-patch-size">How patch size affects predictions</h3>
         <p>At the same 10 cm pixel resolution, larger FX10–FX17 patches cover more ground. On Calperum tile 65, 152 px patches retained smaller NPV fragments and local boundaries. Maps from 224 and 304 px patches showed smoother, more continuous regions.</p>

@@ -547,12 +547,12 @@ micromamba activate fvc_function</code></pre></div>
       <section id="phase-3" class="phase">
         <div class="phase-label">Phase 3 | Modelling</div>
         <h2>Train and apply FVC models</h2>
-        <h3 id="phase-3-splits">1. Prepare training and evaluation splits</h3>
+        <h3 id="phase-3-profile">1. Select a sensor profile</h3>
+        <p>Choose MICA multispectral, FX10, FX17 or the combined FX10–FX17 input. Match the bands, class codes and normalization to the profile; see the <a href="https://github.com/LNSOTOM/fvc_function/blob/main/phase_3_models/README_RUNBOOK.md">training and inference runbook</a>.</p>
+        <h3 id="phase-3-splits">2. Prepare training and evaluation splits</h3>
         <p>Use spatial blocks and keep evaluation tiles apart from training and augmentation.</p>
-        <h3 id="phase-3-train">2. Select a sensor profile and train</h3>
-        <p>Match bands, class codes and normalization to the profile. Use the <a href="https://github.com/LNSOTOM/fvc_function/blob/main/phase_3_models/README_RUNBOOK.md">training and inference runbook</a>.</p>
-        <h3 id="phase-3-augmentation">3. Apply training data augmentation</h3>
-        <p>The manuscript’s core protocol was used for FX10, FX17, and combined FX10–FX17 hyperspectral inputs. The MICA multispectral configuration used the same core protocol plus a shadow-robust add-on.</p>
+        <h3 id="phase-3-train">3. Train with data augmentation</h3>
+        <p id="phase-3-augmentation">Augmentation is applied during training only. The manuscript’s core protocol was used for FX10, FX17, and combined FX10–FX17 hyperspectral inputs. The MICA multispectral configuration used the same core protocol plus a shadow-robust add-on.</p>
         <div class="analysis-table-wrap">
           <table class="analysis-table">
             <caption>Training augmentation protocols and per-operation probabilities (manuscript Table 7)</caption>
@@ -572,7 +572,8 @@ micromamba activate fvc_function</code></pre></div>
         </div>
         <p>Apply each geometric transform identically to the predictor patch and its PV, NPV, and BE mask. Apply radiometric and shadow changes only to reflectance. Preserve invalid and unlabelled pixels as ignore regions.</p>
         <h3 id="phase-3-map">4. Run inference and evaluate</h3>
-        <p>Use a matching checkpoint to produce FVC class maps and uncertainty rasters.</p>
+        <p>Use a matching checkpoint on the held-out test tiles. Metrics come from deterministic inference: hard class predictions, with softmax outputs for probability maps.</p>
+        <p id="phase-3-uncertainty"><strong>Monte Carlo dropout uncertainty.</strong> As a separate post-inference diagnostic, keep the network’s dropout layers (p = 0.3) active with the weights fixed and run T = 50 stochastic forward passes per patch. The pixel-wise epistemic uncertainty is the mean class-wise standard deviation of the logits across the passes; map it alongside the FVC classes.</p>
         <p><strong>Edge deployment.</strong> Export a trained model to ONNX and build a TensorRT engine for an NVIDIA Jetson AGX Orin. In the paper, the FX10–FX17 model ran 1.70× faster as an FP16 TensorRT engine than as an FP32 one (9.62 vs 16.31 ms per tile), with 99.96% of pixel labels matching the PyTorch model. See the <a href="https://github.com/LNSOTOM/fvc_function/blob/main/jetsonOrinAGX/README_jetsonOrinAGX.md">Jetson guide</a>; this was benchmarked on the device, not flown.</p>
         <p><strong>Next.</strong> Compare the trained models in the <a href="#experiments">benchmark</a>.</p>
       </section>

@@ -374,6 +374,12 @@
       .hero-links .button:not(.primary) .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
       .analysis-table td[data-label]::before { content: attr(data-label); display: block; color: var(--muted); font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
     }
+    .water-band-plot { position: relative; width: fit-content; margin-inline: auto; }
+    .water-band-plot--excluded::after {
+      content: ""; position: absolute; pointer-events: none; background: #d6e3ee;
+      /* The shaded wavelength interval inside the saved 1338 × 534 notebook plot. */
+      inset: 5.993% 37.593% 23.970% 51.719%;
+    }
   </style>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
   <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
@@ -525,10 +531,31 @@ micromamba activate fvc_function</code></pre></div>
         <p>Start with georeferenced drone orthomosaics. Use a common footprint and tile IDs for the imagery and labels.</p>
         <h3 id="phase-1-grid">1. Set the reference grid</h3>
         <p>Reproject the inputs to a common CRS and construct the site grid.</p>
+        <figure>
+          <a href="figures/phase-1-reference-grid.webp"><img src="figures/phase-1-reference-grid.webp" width="1189" height="1000" loading="lazy" alt="A 30.70 metre reference grid on the Calperum MICA orthomosaic, with tiles 65, 96, and 113 outlined in yellow, teal, and pink."></a>
+          <figcaption><strong>Calperum reference grid.</strong> The 30.70 m grid is anchored to the recorded tile footprints and overlaid on the MICA orthomosaic in GDA2020 / MGA zone 54 (EPSG:7854). The outlines mark the three tiles clipped below.</figcaption>
+        </figure>
+        <figure>
+          <a href="figures/phase-1-hyspec-reference-grid.webp"><img src="figures/phase-1-hyspec-reference-grid.webp" width="1189" height="1000" loading="lazy" alt="Calperum FX10–FX17 orthomosaic with the same reference grid and outlines for tiles 65, 96, and 113."></a>
+          <figcaption><strong>Hyspec (FX10–FX17) reference grid.</strong> The combined orthomosaic was reprojected to the MICA grid in EPSG:7854. The marked cells use the same tile IDs and footprints as the MICA example.</figcaption>
+        </figure>
         <h3 id="phase-1-tiles">2. Clip the orthomosaics</h3>
         <p>Export tiles with consistent extents across the available sensors.</p>
+        <figure>
+          <a href="figures/phase-1-orthomosaic-clips.webp"><img src="figures/phase-1-orthomosaic-clips.webp" width="1522" height="580" loading="lazy" alt="Three MICA crops clipped to the recorded footprints for tiles 65, 96, and 113, preserving the same false-colour display as the orthomosaic."></a>
+          <figcaption><strong>MICA orthomosaic clips.</strong> Each 10 cm MICA crop covers the same 30.70 m footprint as its 5 cm reference grid tile. Each clip is 307 × 307 pixels and retains all 10 bands. Both figures display bands 10, 6, and 2 as red, green, and blue.</figcaption>
+        </figure>
+        <figure>
+          <a href="figures/phase-1-hyspec-orthomosaic-clips.webp"><img src="figures/phase-1-hyspec-orthomosaic-clips.webp" width="1522" height="580" loading="lazy" alt="Combined FX10–FX17 clips for tiles 65, 96 and 113 at 10 cm resolution, matching the MICA tile footprints."></a>
+          <figcaption><strong>Hyspec (FX10–FX17) orthomosaic clips.</strong> Each clip is 307 × 307 pixels at 10 cm and contains the 296 reflectance bands. Both Hyspec figures display bands nearest 650, 550, and 470 nm as red, green, and blue.</figcaption>
+        </figure>
         <h3 id="phase-1-predictors">3. Prepare predictor cubes</h3>
         <p>Compute normalization statistics and stack the selected bands. Follow the <a href="https://github.com/LNSOTOM/fvc_function/blob/main/phase_1_image_processing/README_phase1.md">Phase 1 guide</a> for the commands.</p>
+        <figure>
+          <a href="figures/phase-1-predictor-cubes.webp"><img src="figures/phase-1-predictor-cubes.webp" width="1682" height="877" loading="lazy" alt="Per-band means and 2nd to 98th percentile reflectance ranges for the MICA and Hyspec example tiles, with strips showing the band order in each predictor cube."></a>
+          <figcaption><strong>Per-band statistics and predictor order.</strong> Statistics pool valid pixels from Calperum tiles 65, 96, and 113. MICA retains 10 bands. Hyspec stacks 206 FX10 bands (source bands 10–215) followed by 90 FX17 bands (source bands 7–96). Blue shading marks the 15 interpolated water-absorption bands.</figcaption>
+        </figure>
+        <p>The percentile envelopes show the reflectance spread of these example clips. Use the model profile’s expected normalization when preparing inputs for a trained checkpoint.</p>
         <p><strong>Next.</strong> Use the grid and tile IDs to align <a href="#phase-2">reference labels</a>.</p>
       </section>
 
@@ -537,10 +564,22 @@ micromamba activate fvc_function</code></pre></div>
         <h2>Prepare FVC reference labels</h2>
         <h3 id="phase-2-annotations">1. Prepare annotations</h3>
         <p>Convert LabelMe annotations to polygons and prepare the bare-earth class.</p>
+        <figure>
+          <a href="figures/phase-2-annotation-preparation.webp?v=site01-tile113"><img src="figures/phase-2-annotation-preparation.webp?v=site01-tile113" width="1290" height="645" loading="lazy" alt="Site 01 tile 113 vegetation polygons over MICA imagery beside its MSAVI-derived bare-earth candidate mask."></a>
+          <figcaption><strong>Site 01 annotation polygons and bare-earth candidates.</strong> The Calperum example uses the archived georeferenced annotations for SASMDD0001 tile 113. NPV and PV outlines are overlaid on MICA imagery. The second panel shows BE candidates from MSAVI using scaled NIR and red reflectance.</figcaption>
+        </figure>
         <h3 id="phase-2-rasters">2. Rasterize and mask</h3>
         <p>Create class rasters and handle shadow and water according to the site’s label scheme.</p>
+        <figure>
+          <a href="figures/phase-2-rasterize-mask.webp?v=site01-tile113"><img src="figures/phase-2-rasterize-mask.webp?v=site01-tile113" width="1551" height="551" loading="lazy" alt="Site 01 tile 113 rasterized FVC and shadow classes, the mask after shadows are set to ignore, and the excluded shadow pixels."></a>
+          <figcaption><strong>Rasterized classes and shadow masking.</strong> On Site 01 tile 113, the georeferenced annotations and derived BE candidates are merged on the 5 cm grid. The centre panel shows shadow set to ignore. The right panel isolates the excluded shadow pixels.</figcaption>
+        </figure>
         <h3 id="phase-2-align">3. Match the predictor grid</h3>
         <p>Downsample labels with majority voting and check the tile ID, CRS and grid. See the <a href="https://github.com/LNSOTOM/fvc_function/blob/main/phase_2_reference_data/README_phase2.md">Phase 2 guide</a>.</p>
+        <figure>
+          <a href="figures/phase-2-match-predictor-grid.webp?v=site01-tile113"><img src="figures/phase-2-match-predictor-grid.webp?v=site01-tile113" width="1551" height="551" loading="lazy" alt="Full Site 01 tile 113 label raster with a marked inset, followed by the same inset at 5 cm and after majority-vote resampling to the 10 cm Hyspec grid."></a>
+          <figcaption><strong>Majority vote on the Hyspec grid.</strong> The same Site 01 tile 113 footprint is shown at 5 cm and 10 cm. Each 10 cm pixel receives the most frequent valid label from its 2 × 2 source cells. A group with no valid source labels stays ignored. In this example, ties use the lower class code. The output matches the 307 × 307 Hyspec predictor grid.</figcaption>
+        </figure>
         <p><strong>Next.</strong> Pair predictor tiles and reference rasters for <a href="#phase-3">modelling</a>.</p>
       </section>
 
@@ -551,6 +590,15 @@ micromamba activate fvc_function</code></pre></div>
         <p>Choose MICA multispectral, FX10, FX17 or the combined FX10–FX17 input. Match the bands, class codes and normalization to the profile; see the <a href="https://github.com/LNSOTOM/fvc_function/blob/main/phase_3_models/README_RUNBOOK.md">training and inference runbook</a>.</p>
         <h3 id="phase-3-splits">2. Prepare training and evaluation splits</h3>
         <p>Use spatial blocks and keep evaluation tiles apart from training and augmentation.</p>
+        <figure>
+          <a href="figures/spatial-block-cross-validation.webp"><img src="figures/spatial-block-cross-validation.webp" width="1667" height="710" loading="lazy" alt="Matrices showing the training, validation, and held-out test assignment of each parent tile in the three Hyspec and MICA folds."></a>
+          <figcaption><strong>Recorded Hyspec and MICA splits.</strong> Each column is a parent tile. Each row shows that tile’s role in one of the three folds.</figcaption>
+        </figure>
+        <figure>
+          <a href="figures/spatial-block-cross-validation-figure-9.png"><img src="figures/spatial-block-cross-validation-figure-9.png" width="1394" height="1103" style="width: min(100%, 450px)" loading="lazy" alt="Three spatial blocks rotate through the held-out test role. The other blocks supply training and validation patches. The selected model is evaluated on the held-out block."></a>
+          <figcaption><strong>Three-fold spatial block cross-validation.</strong> Original Figure 9 from <a href="https://doi.org/10.1007/s10980-025-02193-y">Sotomayor et al. (2025), Landscape Ecology</a>, reproduced under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</figcaption>
+        </figure>
+        <p>The hyperFVC experiments use 8 training, 3 validation, and 4 held-out test tiles per fold. All patches from a parent tile stay together. With nine patches per tile, that gives 72 training, 27 validation, and 36 test patches.</p>
         <h3 id="phase-3-train">3. Train with data augmentation</h3>
         <p id="phase-3-augmentation">Augmentation is applied during training only. The manuscript’s core protocol was used for FX10, FX17, and combined FX10–FX17 hyperspectral inputs. The MICA multispectral configuration used the same core protocol plus a shadow-robust add-on.</p>
         <div class="analysis-table-wrap">
@@ -571,9 +619,21 @@ micromamba activate fvc_function</code></pre></div>
           </table>
         </div>
         <p>Apply each geometric transform identically to the predictor patch and its PV, NPV, and BE mask. Apply radiometric and shadow changes only to reflectance. Preserve invalid and unlabelled pixels as ignore regions.</p>
+        <figure>
+          <a href="figures/training-augmentation-mica.webp?v=10-6-2-paper-palette-npv-dark"><img src="figures/training-augmentation-mica.webp?v=10-6-2-paper-palette-npv-dark" width="1620" height="1302" loading="lazy" alt="MICA image and class-mask pairs for the original patch, the four core operations, and the five MICA-only operations. The mask moves with flips and rotation and stays fixed for radiometric changes."></a>
+          <figcaption><strong>MICA (5 cm).</strong> Image and reference-mask pairs from Calperum tile 113 show the original patch, the four core operations, and the five MICA-only operations. Bands 10, 6, and 2 are displayed as red, green, and blue, respectively. The reference mask was aligned to the predictor grid with nearest-neighbour resampling.</figcaption>
+        </figure>
+        <figure>
+          <a href="figures/training-augmentation-hyspec.webp?v=paper-palette-npv-dark"><img src="figures/training-augmentation-hyspec.webp?v=paper-palette-npv-dark" width="1620" height="695" loading="lazy" alt="Hyspec (FX10–FX17) image and class-mask pairs for the original patch, horizontal flip, vertical flip, 90-degree rotation, and coherent brightness–contrast jitter."></a>
+          <figcaption><strong>Hyspec (10 cm).</strong> The FX10–FX17 patch from the same tile 113 footprint shows the original patch and the four core operations. The plot displays three visible channels from the hyperspectral stack.</figcaption>
+        </figure>
         <h3 id="phase-3-map">4. Run inference and evaluate</h3>
         <p>Use a matching checkpoint on the held-out test tiles. Metrics come from deterministic inference: hard class predictions, with softmax outputs for probability maps.</p>
         <p id="phase-3-uncertainty"><strong>Monte Carlo dropout uncertainty.</strong> As a separate post-inference diagnostic, keep the network’s dropout layers (p = 0.3) active with the weights fixed and run T = 50 stochastic forward passes per patch. The pixel-wise epistemic uncertainty is the mean class-wise standard deviation of the logits across the passes; map it alongside the FVC classes.</p>
+        <figure>
+          <a href="figures/mc-dropout-uncertainty.webp"><img src="figures/mc-dropout-uncertainty.webp" width="1226" height="871" loading="lazy" alt="Monte Carlo dropout uncertainty maps for Hyspec at 10 cm and MICA at 5 cm. Each sensor row shows an orthomosaic crop and a zoomed inset with NPV and PV boundaries."></a>
+          <figcaption><strong>Monte Carlo dropout uncertainty (manuscript Figure 7).</strong> Hyspec (FX10–FX17, 10 cm) is above MICA (5 cm). Purple and pink outlines mark NPV and PV boundaries. Both rows use the same display range of 0.10–0.65. Raw values are retained for analysis.</figcaption>
+        </figure>
         <p><strong>Edge deployment.</strong> Export a trained model to ONNX and build a TensorRT engine for an NVIDIA Jetson AGX Orin. In the paper, the FX10–FX17 model ran 1.70× faster as an FP16 TensorRT engine than as an FP32 one (9.62 vs 16.31 ms per tile), with 99.96% of pixel labels matching the PyTorch model. See the <a href="https://github.com/LNSOTOM/fvc_function/blob/main/jetsonOrinAGX/README_jetsonOrinAGX.md">Jetson guide</a>; this was benchmarked on the device, not flown.</p>
         <p><strong>Next.</strong> Compare the trained models in the <a href="#experiments">benchmark</a>.</p>
       </section>
@@ -584,6 +644,7 @@ micromamba activate fvc_function</code></pre></div>
         <div class="facts cards">
           <div class="panel"><strong>Internal ablation</strong><p>Compare M1–M5 to assess the spectral adapter, transformer and NPV weighting within the U-Net family.</p><a href="#experiments-variants">M1–M5 variants</a></div>
           <div class="panel"><strong>Baseline-method comparison</strong><p>Compare the M5 pipeline with five baselines on the combined 296-band FX10–FX17 input.</p><a href="#experiments-external">Benchmark baselines</a></div>
+          <div class="panel"><strong>Patch size and predictions</strong><p>Compare map detail and within-site scores at 152, 224, and 304 pixels.</p><a href="#experiments-patch-size">Compare patch sizes</a></div>
           <div class="panel"><strong>Water-absorption sensitivity</strong><p>Compare M5 with and without the 15 interpolated channels in the water-absorption interval.</p><a href="#experiments-water-absorption">Compare band inputs</a></div>
         </div>
         <h3 id="experiments-variants">Internal ablation | M1–M5</h3>
@@ -602,8 +663,38 @@ micromamba activate fvc_function</code></pre></div>
         <p>Across the within-site configurations, M5 had the highest NPV F1 (0.496, up 0.148 from M1). M3 had the highest mean F1 (0.745) and mIoU (0.629). See the <a href="https://github.com/LNSOTOM/fvc_function/blob/main/phase_3_models/README_phase3.md#step-2-training">ablation notes</a> for the sensor profiles and patch scales.</p>
         <h3 id="experiments-external">Comparison with baseline methods</h3>
         <p>The 296-band benchmark used identical spatial folds and held-out tiles for M5, a per-pixel Random Forest, plain U-Net M1, PCA-3 and PCA-10 U-Nets, and a published spectral–spatial CNN. M5 reached NPV F1 of 0.461, mean F1 of 0.705, and mIoU of 0.573. The comparison measures complete training pipelines, including M5’s NPV-weighted loss. See the <a href="https://github.com/LNSOTOM/fvc_function/blob/main/future_work/random_forest_baseline/Scripts/rf_baseline_data_exploration.ipynb">external comparison notebook</a> for the saved figures and tables.</p>
+        <h3 id="experiments-patch-size">How patch size affects predictions</h3>
+        <p>At the same 10 cm pixel resolution, larger FX10–FX17 patches cover more ground. On Calperum tile 65, 152 px patches retained smaller NPV fragments and local boundaries. Maps from 224 and 304 px patches showed smoother, more continuous regions.</p>
+        <figure>
+          <a href="figures/fx10-fx17-patch-scale.webp"><img src="figures/fx10-fx17-patch-scale.webp" width="5978" height="6121" loading="lazy" alt="Calperum tile 65 reference and FX10–FX17 predictions from M1, M3 and M5 at 152, 224 and 304 pixels, with M5 Monte Carlo uncertainty in the last column."></a>
+          <figcaption><strong>Patch size and mapped detail (manuscript Figure 5).</strong> The original imagery and reference mask are shown above the three patch-size rows. Columns compare M1, M3, and M5, followed by M5 Monte Carlo dropout uncertainty.</figcaption>
+        </figure>
+        <div class="analysis-table-wrap">
+          <table class="analysis-table">
+            <caption>Within-site FX10–FX17 M5 scores by patch size (manuscript Figure 4)</caption>
+            <thead><tr><th scope="col">Patch size</th><th scope="col">Ground width</th><th scope="col">NPV F1</th><th scope="col">mIoU</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">152 × 152 px</th><td>15.2 m</td><td>0.461</td><td>0.573</td></tr>
+              <tr><th scope="row">224 × 224 px</th><td>22.4 m</td><td>0.479</td><td>0.621</td></tr>
+              <tr><th scope="row">304 × 304 px</th><td>30.4 m</td><td>0.500</td><td>0.637</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>For M5, 304 px scored highest within site. On the five external tiles, the selected 152 px model achieved mIoU of 0.455 and the selected 304 px model achieved 0.107. See the <a href="#experiments-geographic">geographic evaluation</a> for context.</p>
         <h3 id="experiments-water-absorption">Water-absorption band exclusion</h3>
         <p>The FX10–FX17 sensitivity experiment removed the 15 interpolated channels within the atmospheric water-absorption interval of 1320.9–1419.62 nm. Both runs used the same spatial folds, patch generation, M5 configuration, and evaluation metrics.</p>
+        <figure>
+          <div class="water-band-plot">
+            <img src="figures/fx17-class-spectra.png" width="1338" height="534" loading="lazy" alt="Mean FX17 reflectance curves for bare earth, non-photosynthetic vegetation and photosynthetic vegetation, with the interpolated water-absorption interval shaded in blue.">
+          </div>
+          <figcaption><strong>With interpolated bands.</strong> The saved FX17 notebook plot shows mean class spectra and one standard deviation across 30 regions. The blue interval spans 1320.9–1419.62 nm.</figcaption>
+        </figure>
+        <figure>
+          <div class="water-band-plot water-band-plot--excluded">
+            <img src="figures/fx17-class-spectra.png" width="1338" height="534" loading="lazy" alt="The same FX17 class spectra with a visible gap in all three curves across the excluded water-absorption interval.">
+          </div>
+          <figcaption><strong>With the bands excluded.</strong> The gap shows which channels were omitted in the 281-band experiment. Both views use the calibrated spectra archived with the study.</figcaption>
+        </figure>
         <div class="analysis-table-wrap">
           <table class="analysis-table">
             <caption>Non-photosynthetic vegetation (NPV) F1 by FX10–FX17 input</caption>

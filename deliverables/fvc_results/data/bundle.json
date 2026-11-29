@@ -11676,14 +11676,14 @@
     {
       "source": "phase_3_models/unet_site_models/notebooks/pipeline_mask_train_validate_infer.ipynb",
       "name": "pipeline_mask_train_validate_infer.ipynb",
-      "title": "UNet Pipeline: Mask Preprocessing → Training → Validation → Inference",
+      "title": "UNet Pipeline: Mask Preprocessing \u2192 Training \u2192 Validation \u2192 Inference",
       "topics": [
         "Workflow"
       ],
       "cells": [
         {
           "cell": 7,
-          "heading": "2a · Inspect a tile's raw inputs",
+          "heading": "2a \u00b7 Inspect a tile's raw inputs",
           "execution_count": 5,
           "topics": [
             "Workflow"
@@ -11698,7 +11698,7 @@
         },
         {
           "cell": 8,
-          "heading": "2a · Inspect a tile's raw inputs",
+          "heading": "2a \u00b7 Inspect a tile's raw inputs",
           "execution_count": 9,
           "topics": [
             "Workflow"
@@ -11713,7 +11713,7 @@
         },
         {
           "cell": 9,
-          "heading": "2a · Inspect a tile's raw inputs",
+          "heading": "2a \u00b7 Inspect a tile's raw inputs",
           "execution_count": null,
           "topics": [
             "Workflow"
@@ -11728,7 +11728,7 @@
         },
         {
           "cell": 13,
-          "heading": "2c · Visualise generated instance targets",
+          "heading": "2c \u00b7 Visualise generated instance targets",
           "execution_count": 6,
           "topics": [
             "Workflow"
@@ -11743,7 +11743,7 @@
         },
         {
           "cell": 21,
-          "heading": "4 · Validation",
+          "heading": "4 \u00b7 Validation",
           "execution_count": 12,
           "topics": [
             "Workflow"
@@ -11757,7 +11757,7 @@
         },
         {
           "cell": 29,
-          "heading": "5b · Instance post-processing (mode `instance` or `all` only)",
+          "heading": "5b \u00b7 Instance post-processing (mode `instance` or `all` only)",
           "execution_count": 14,
           "topics": [
             "Workflow"
@@ -11771,7 +11771,7 @@
         },
         {
           "cell": 30,
-          "heading": "5b · Instance post-processing (mode `instance` or `all` only)",
+          "heading": "5b \u00b7 Instance post-processing (mode `instance` or `all` only)",
           "execution_count": 17,
           "topics": [
             "Workflow"
@@ -19318,7 +19318,7 @@
           "artifacts": [
             {
               "kind": "text",
-              "text": "VBox(children=(Dropdown(description='Class', index=2, options=(('0: BE', 0), ('1: NPV', 1), ('2: PV', 2)), val…"
+              "text": "VBox(children=(Dropdown(description='Class', index=2, options=(('0: BE', 0), ('1: NPV', 1), ('2: PV', 2)), val\u2026"
             }
           ]
         },
@@ -21183,8 +21183,8 @@
     },
     {
       "path": "README.md",
-      "source_sha256": "eba39a9773745b353053fd10b0518d137fda753d248f0f80f66767b1671f600f",
-      "snapshot_sha256": "00b64529b088547fbd506dcf9a711973d64ee7d3024399889be3ff06b9a3591c",
+      "source_sha256": "1f4091e780dc160d4fd1b827ff65d39bc2871689cd644f5167171884369b5f11",
+      "snapshot_sha256": "bcd06a5c324422f178e6b92b7aae54dc3bffbebf6d537ad28903bf371f21cc7a",
       "notebook_outputs_stripped": false
     },
     {
@@ -21261,7 +21261,7 @@
     },
     {
       "path": "future_work/random_forest_baseline/Scripts/rf_baseline_data_exploration.ipynb",
-      "source_sha256": "8c37b929c7339ce8d0399c7b74733618d9497aed177715140653d901a39ee166",
+      "source_sha256": "3cf5f016d9cf046cdd98314e78c17df425ebe420495b86ab4114da6c844a9caf",
       "snapshot_sha256": "926a28134de88b889c511cd4d8b17de35a3b5b861f6f367e6277c8f96a4108a3",
       "notebook_outputs_stripped": true
     },
@@ -21291,19 +21291,19 @@
     },
     {
       "path": "jetsonOrinAGX/notebooks/01_inspect_onnx.ipynb",
-      "source_sha256": "d90cf1ed7481d06b64201043f59805b450781002ad230ccb6ae5fc34ab2fa526",
+      "source_sha256": "a5491665fbea9faacfc4e094faf4b1c33100d9a04aa72795bddd291bbc1938c3",
       "snapshot_sha256": "8abf19b46b6c6eff84137a49414b3035f5865695b246fca461cd390042d50389",
       "notebook_outputs_stripped": true
     },
     {
       "path": "jetsonOrinAGX/notebooks/02_trt_benchmark.ipynb",
-      "source_sha256": "46dcd0e66f68372285383941a7d6f139d8f8d00b45687674dce69643fb51ae03",
+      "source_sha256": "aaebb494db27ba3e5725683a31b5734dfd894be54570b024e2f68fcd2dfa7fe0",
       "snapshot_sha256": "e33d2bf152860ba47e104c5aecc13658ecedefba13db94708753d059413d986c",
       "notebook_outputs_stripped": true
     },
     {
       "path": "jetsonOrinAGX/notebooks/03_trt_parity.ipynb",
-      "source_sha256": "ed8a720efdf230fbeed856f74733170ee4d9509feb7ec1004e2c026b82805eef",
+      "source_sha256": "727a01c0fb4106b921d4b30a0cdd6cbaf956c3cb4ea674cb01c507c7fe0a90ce",
       "snapshot_sha256": "5ab70099028c1b4e039a9829f9d55cc7c23c4aba3eceffd9a8416b7aefdd6254",
       "notebook_outputs_stripped": true
     },
@@ -21645,7 +21645,7 @@
     },
     {
       "path": "phase_2_reference_data/step_2_fvc_classes_combined/2_6b_spectrum_tile25_ci_triangles.ipynb",
-      "source_sha256": "148d3d08e6468ba9642f5ea3d7611216d056745cdcd74333d1b7f507122b8cc8",
+      "source_sha256": "d1160611e4f7a52a29819b5cf43cb52c72342a527d962a391148d5b91d64ba56",
       "snapshot_sha256": "74b5dd82524ed6999f34c1a3aa351ef9506e430a08c23642859597083f3b69b3",
       "notebook_outputs_stripped": true
     },
@@ -22065,8 +22065,8 @@
     },
     {
       "path": "phase_3_models/unet_site_models/metrics/loss_functions.py",
-      "source_sha256": "e88f03c47ee684e8fb937a1fba153fa77d30fc0b73311c1f91ccf6366cf9543d",
-      "snapshot_sha256": "e88f03c47ee684e8fb937a1fba153fa77d30fc0b73311c1f91ccf6366cf9543d",
+      "source_sha256": "523b8e9e1e58c0dfc7bf82739e35a23ceb11844f14ce795551373d88d409c8d5",
+      "snapshot_sha256": "523b8e9e1e58c0dfc7bf82739e35a23ceb11844f14ce795551373d88d409c8d5",
       "notebook_outputs_stripped": false
     },
     {
@@ -22101,8 +22101,8 @@
     },
     {
       "path": "phase_3_models/unet_site_models/model/unet_model_architecture.py",
-      "source_sha256": "ba07e9e586c264760362e6d3b7a4383f56c30edea62f11a7b6aadf299e42ac78",
-      "snapshot_sha256": "ba07e9e586c264760362e6d3b7a4383f56c30edea62f11a7b6aadf299e42ac78",
+      "source_sha256": "7b336d0fb7a90e617532cb956aa181841237cbb007a509bf07a1b39c37081d3c",
+      "snapshot_sha256": "7b336d0fb7a90e617532cb956aa181841237cbb007a509bf07a1b39c37081d3c",
       "notebook_outputs_stripped": false
     },
     {
@@ -22379,6 +22379,12 @@
       "path": "phase_3_models/unet_site_models/wavelength_band_selection.py",
       "source_sha256": "660c00ac44e5dffd9a8ccf5018fd441cb2d55a5a0b6ff73f958bb28ed1b91eb6",
       "snapshot_sha256": "660c00ac44e5dffd9a8ccf5018fd441cb2d55a5a0b6ff73f958bb28ed1b91eb6",
+      "notebook_outputs_stripped": false
+    },
+    {
+      "path": "pyproject.toml",
+      "source_sha256": "fbbdbc9cc107471b20102031e51e3ac324a0a6a8ae25627e0027420d36e66c0b",
+      "snapshot_sha256": "fbbdbc9cc107471b20102031e51e3ac324a0a6a8ae25627e0027420d36e66c0b",
       "notebook_outputs_stripped": false
     },
     {

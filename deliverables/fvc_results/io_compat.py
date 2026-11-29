@@ -35,6 +35,45 @@ async def read_bytes(root: Path, path: Path) -> bytes:
     return await response.bytes()
 
 
+def source_root(root: Path) -> Path:
+    """Where the workflow source files are read from.
+
+    An exported site serves a ``workflow/`` copy next to the viewer (always so in
+    the browser). In the repository there is no copy: the files are read from the
+    repository root, two levels above ``deliverables/fvc_results``.
+    """
+    copy = root / "workflow"
+    if IS_PYODIDE or copy.is_dir():
+        return copy
+    return root.parents[1]
+
+
+def snapshot_bytes(data: bytes, relative: Path) -> bytes:
+    """A workflow file as it appears in an exported snapshot: notebooks without
+    outputs, README links rewritten for the viewer folder, everything else as is."""
+    import json
+
+    if relative.suffix == ".ipynb":
+        value = json.loads(data.decode("utf-8"))
+        for cell in value["cells"]:
+            if cell["cell_type"] == "code":
+                cell["outputs"] = []
+                cell["execution_count"] = None
+        return (json.dumps(value, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    if relative == Path("README.md"):
+        return data.decode("utf-8").replace(
+            "(deliverables/fvc_results/README.md)", "(../README.md)"
+        ).encode("utf-8")
+    return data
+
+
+async def read_source(root: Path, relative: str) -> bytes:
+    """A workflow source file in snapshot form, from the site copy or the repository."""
+    base = source_root(root)
+    data = await read_bytes(root, base / relative)
+    return data if base == root / "workflow" else snapshot_bytes(data, Path(relative))
+
+
 async def read_text(root: Path, path: Path, encoding: str = "utf-8") -> str:
     return (await read_bytes(root, path)).decode(encoding)
 

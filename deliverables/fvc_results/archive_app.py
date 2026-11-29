@@ -124,11 +124,11 @@ def _(
         _blocks = [
             mo.md("""
             ## Workflow, in execution order
-            1. **Configure**: `workflow/configs/paths.yaml`, `workflow/utils/fvc_paths.py`.
-            2. **Preprocess imagery**: `workflow/phase_1_image_processing/`.
-            3. **Prepare aligned labels**: `workflow/phase_2_reference_data/`.
-            4. **Train / ablate / infer**: `workflow/phase_3_models/unet_site_models/`
-               and `workflow/scripts/`.
+            1. **Configure**: `configs/paths.yaml`, `utils/fvc_paths.py`.
+            2. **Preprocess imagery**: `phase_1_image_processing/`.
+            3. **Prepare aligned labels**: `phase_2_reference_data/`.
+            4. **Train / ablate / infer**: `phase_3_models/unet_site_models/`
+               and `scripts/`.
             5. **Evaluate / interpret**: metrics modules and output-free source notebooks.
 
             Read `README.md` in this package for environment setup and data mapping.

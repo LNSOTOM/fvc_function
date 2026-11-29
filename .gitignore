@@ -203,3 +203,7 @@ dmypy.json
 # The A0 conference poster is a deliverable, not a build artefact.
 !vegetation_functional_states_A0_portrait.pdf
 future_work/random_forest_baseline/Data/Model_pkls/*.joblib
+
+# The results viewer reads workflow source from the repository root;
+# export_pages.py writes a workflow/ copy into the exported site only.
+deliverables/fvc_results/workflow/

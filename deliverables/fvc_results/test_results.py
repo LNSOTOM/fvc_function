@@ -12,6 +12,7 @@ from paper import FIGURES, TABLES, digest, load_paper, paper_table
 from paper_sections import METHODS, RESULTS, REVIEWED_TEX_SHA256
 from reuse import MODULES, TOPIC_MODULES, checkpoint_families, load_reuse, module_ids, source_bytes
 from reuse_guides import example_code, visual_example
+from io_compat import snapshot_bytes, source_root
 
 
 class ResultTests(unittest.TestCase):
@@ -54,15 +55,18 @@ class ResultTests(unittest.TestCase):
         self.assertEqual(len(bundle["notebooks"]), 15)
         self.assertTrue(experiment_rows(bundle))
         for notebook in bundle["notebooks"]:
-            self.assertTrue((root / "workflow" / notebook["source"]).is_file())
+            self.assertTrue((source_root(root) / notebook["source"]).is_file())
             for cell in notebook["cells"]:
                 self.assertGreater(cell["cell"], 0)
                 for artifact in cell["artifacts"]:
                     if artifact["kind"] == "image" and (root / artifact["path"]).is_file():
                         image = (root / artifact["path"]).read_bytes()
                         self.assertEqual(hashlib.sha256(image).hexdigest(), artifact["sha256"])
+        sources = source_root(root)
         for record in bundle["workflow_files"]:
-            data = (root / "workflow" / record["path"]).read_bytes()
+            path = sources / record["path"]
+            # A workflow/ copy holds snapshot bytes; the repository holds the originals.
+            data = path.read_bytes() if (root / "workflow").is_dir() else snapshot_bytes(path.read_bytes(), Path(record["path"]))
             self.assertEqual(hashlib.sha256(data).hexdigest(), record["snapshot_sha256"])
 
     @unittest.skipUnless(importlib.util.find_spec("marimo"), "viewer environment required")

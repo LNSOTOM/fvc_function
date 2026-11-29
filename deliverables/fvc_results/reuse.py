@@ -6,7 +6,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from io_compat import read_bytes
+from io_compat import read_bytes, read_source
 
 
 MODEL = "phase_3_models/unet_site_models/"
@@ -279,8 +279,8 @@ def module_ids(section: str, topic: str | None) -> tuple[str, ...]:
 
 async def source_bytes(root: Path, manifest: dict, module_id: str) -> bytes:
     record = manifest["modules"][module_id]
-    path = root / "workflow" / MODULES[module_id]["path"]
-    content = await read_bytes(root, path)
+    path = MODULES[module_id]["path"]
+    content = await read_source(root, path)
     if hashlib.sha256(content).hexdigest() != record["sha256"]:
         raise ValueError(f"Reusable source changed; refresh its manifest: {path}")
     return content

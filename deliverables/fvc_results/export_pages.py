@@ -10,6 +10,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from build_bundle import snapshot
+
 
 OUTPUT_MAX_BYTES = "40000000"
 
@@ -25,7 +27,7 @@ def copy_runtime_files(root: Path, output: Path) -> None:
 
     (output / "data").mkdir()
     shutil.copy2(root / "data/reuse.json", output / "data/reuse.json")
-    shutil.copytree(root / "workflow", output / "workflow")
+    snapshot(root.parents[1], output)          # workflow source, copied at build time only
 
     reuse = json.loads((root / "data/reuse.json").read_text(encoding="utf-8"))
     for example in reuse["examples"].values():

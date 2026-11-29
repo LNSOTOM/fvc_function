@@ -10,7 +10,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from build_bundle import extract_notebook, snapshot, write_json
-from paper import digest
 from reuse import MODULES, RF
 
 
@@ -96,9 +95,10 @@ def main() -> None:
                 and not node.name.startswith("_")
             ]
         modules[key] = {"symbols": symbols, "original_path": str(source)}
-    workflow = snapshot(repo, root)
+    workflow = snapshot(repo)
+    snapshot_sha = {record["path"]: record["snapshot_sha256"] for record in workflow}
     for key, module in MODULES.items():
-        modules[key]["sha256"] = digest(root / "workflow" / module["path"])
+        modules[key]["sha256"] = snapshot_sha[module["path"]]
 
     local = repo / RF / "Data/Model_pkls"
     models = sorted(local.glob("random_forest_fold_*.joblib"))

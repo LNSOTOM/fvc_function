@@ -12,6 +12,7 @@ import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
+from io_compat import snapshot_bytes
 from results import table_rows
 
 
@@ -99,7 +100,13 @@ def extract_notebook(path: Path, repo: Path, destination: Path) -> dict:
             "title": title, "topics": tags(path.stem, title), "cells": cells}
 
 
-def snapshot(repo: Path, destination: Path) -> list[dict]:
+def snapshot(repo: Path, destination: Path | None = None) -> list[dict]:
+    """Record the tracked workflow source files (path and checksums).
+
+    The repository itself keeps no copy: the viewer reads these files from the
+    repository root. With ``destination`` (e.g. when exporting the site), the
+    snapshot is also written to ``destination / "workflow"``.
+    """
     tracked = subprocess.check_output(
         ["git", "-C", str(repo), "ls-files", "-z"], text=True
     ).split("\0")
@@ -113,27 +120,14 @@ def snapshot(repo: Path, destination: Path) -> list[dict]:
         source = repo / relative
         if not source.is_file():
             raise FileNotFoundError(f"Tracked workflow file is missing: {source}")
-        target = destination / "workflow" / relative
-        target.parent.mkdir(parents=True, exist_ok=True)
-        if relative.suffix == ".ipynb":
-            value = json.loads(source.read_text(encoding="utf-8"))
-            for cell in value["cells"]:
-                if cell["cell_type"] == "code":
-                    cell["outputs"] = []
-                    cell["execution_count"] = None
-            write_json(target, value)
-        else:
-            shutil.copyfile(source, target)
-            if relative == Path("README.md"):
-                target.write_text(
-                    target.read_text(encoding="utf-8").replace(
-                        "(deliverables/fvc_results/README.md)", "(../README.md)"
-                    ),
-                    encoding="utf-8",
-                )
+        data = snapshot_bytes(source.read_bytes(), relative)
+        if destination is not None:
+            target = destination / "workflow" / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
         records.append({"path": relative.as_posix(),
                         "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
-                        "snapshot_sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
+                        "snapshot_sha256": hashlib.sha256(data).hexdigest(),
                         "notebook_outputs_stripped": relative.suffix == ".ipynb"})
     return records
 
@@ -271,8 +265,8 @@ def main() -> None:
     ]
     if not notebooks or not dataset["metrics"]:
         raise ValueError("Expected both notebooks and dataset metrics; refusing an empty bundle.")
-    print("Copying tracked workflow source.", flush=True)
-    sources = snapshot(repo, destination)
+    print("Recording tracked workflow source (no copy).", flush=True)
+    sources = snapshot(repo)
     bundle = {
         "schema_version": 1,
         "generated_at": datetime.now(timezone.utc).isoformat(),

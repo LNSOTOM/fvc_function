@@ -73,7 +73,7 @@ Choose **Custom (path or upload)** to analyse other data. In the sidebar choose
 **Path** (an `.hdr` path; the `.dat`/`.bin`/`.img` beside it is found
 automatically) or **Upload** (`.hdr` + data file). Optionally give an `.onnx`
 model, e.g. exported with
-`workflow/phase_3_models/unet_site_models/export_checkpoint_to_onnx.py`, and
+`phase_3_models/unet_site_models/export_checkpoint_to_onnx.py`, and
 press **Run ONNX inference**. If the ONNX model uses an external `.onnx.data`
 weights file, use **Path** and keep both files together. For the paper's
 FX10–FX17 152-pixel model in custom mode, set **Patch size** to 152 and
@@ -141,8 +141,8 @@ Every section/topic has a **Reuse code & checkpoints** tab, filtered to that top
    research notebooks and are labelled; they are not computed by the guide.
    The examples are displayed, not executed.
 3. Use **Download module source** or expand **Source preview and public symbols**.
-   Downloads contain one file, not its full dependency tree; run from the complete
-   `workflow/` snapshot in the project modelling environment.
+   Downloads contain one file, not its full dependency tree; run from the
+   repository root in the project modelling environment.
 4. Select a **Related checkpoint location** to inspect saved-model filenames,
    sizes, original selection records and available RF training provenance.
    The inventory is metadata captured at a stated time, not live verification,
@@ -171,15 +171,16 @@ These panels do not alter the manuscript results.
 - `reuse_guides.py`: notebook-style code examples and labelled visual context.
 - `data/reuse.json`: source hashes/public symbols and external checkpoint
   inventories; no model binaries or executable serialized objects.
-- `refresh_reuse.py`: refresh the source snapshot and checkpoint metadata
-  without loading or copying models. Includes the Jetson code in `workflow/`.
+- `refresh_reuse.py`: refresh the source checksums and checkpoint metadata
+  without loading or copying models (includes the Jetson code).
 - `archive_app.py`: the previous broader experiment/notebook explorer, retained
   for research use but not presented as manuscript results.
 - `data/bundle.json` and `assets/`: original dataset CSV contents, selected fold
   metrics, notebook/cell provenance and saved notebook figures for the archive.
-- `workflow/`: consolidated tracked preprocessing, label preparation, modelling,
-  inference, analysis, scripts, configuration and documentation. Source notebooks
-  have outputs cleared; their figures/tables live in the result bundle instead.
+- Workflow source: the viewer reads the preprocessing, label preparation,
+  modelling, inference, analysis, scripts, configuration and documentation from
+  the repository root (no copy is kept here). `export_pages.py` writes a
+  `workflow/` copy, with notebook outputs cleared, into the exported site only.
 - `build_bundle.py`: repeatable extraction logic with a recorded build timestamp;
   does not execute notebooks, train models, or copy raw imagery/checkpoints.
 
@@ -266,7 +267,7 @@ they never delete originals or prune stale generated files.
 
 ## Reproduce the scientific workflow
 
-1. Change into `workflow/`. Read `README.md`,
+1. From the repository root, read `README.md`,
    `docs/REPRODUCTION.md`, and `phase_3_models/README_RUNBOOK.md`.
 2. Create the modelling environment from `environment.yml` (the viewer's small
    environment is deliberately separate).
@@ -302,7 +303,8 @@ python3 -m unittest discover -s . -p 'test_results.py'
 ```
 
 Copy this entire folder, excluding `.venv/`, caches and optional `report.html`.
-Keep `paper/`, `data/`, `assets/`, and `workflow/` together. Review data-release permissions,
+Keep `paper/`, `data/` and `assets/` together, inside the repository (the viewer
+reads the workflow source from the repository root). Review data-release permissions,
 dependencies/licences, source paths and snapshot size before publishing.
 No new Git repository or commit is created automatically.
 

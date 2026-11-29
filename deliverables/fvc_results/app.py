@@ -460,8 +460,8 @@ async def _(
             - `paper/manifest.json` records SHA-256 hashes for the TeX, PDF and
               every figure. The displayed tables are parsed from the captured TeX.
 
-            The source snapshot under `workflow/` retains the three original
-            pipeline phases and scripts. See `README.md` for environment and
+            The workflow source is the repository itself: the three pipeline
+            phases and scripts at its root (the exported site carries a copy). See `README.md` for environment and
             external data mapping; raw imagery, masks and checkpoints are not
             bundled. Training and inference have not been rerun for this viewer.
 
@@ -487,7 +487,7 @@ async def _(
             mo.md("""
             ## Reproduction walkthrough
 
-            From the full `workflow/` tree, in the **modelling** environment
+            From the repository root, in the **modelling** environment
             (`environment.yml`), not this viewer's small environment:
 
             ```bash
@@ -511,8 +511,7 @@ async def _(
                 P3 --> VIEWER["deliverables/fvc_results/<br/>this portable marimo viewer (read-only snapshot)"]
             """),
             mo.md("""
-            **Repository layout** (relative to `workflow/`, the tracked snapshot of
-            the original `fvc_function` repo root):
+            **Repository layout** (relative to the repository root):
 
             ```text
             fvc_function/
@@ -532,7 +531,7 @@ async def _(
             ```
 
             Every reusable module shown in **Reuse code & checkpoints** links back
-            into this same tree (its `path` is relative to `workflow/`); the
+            into this same tree (its `path` is relative to the repository root); the
             phase table below is the recommended run order.
             """),
             mo.ui.table([
@@ -564,7 +563,7 @@ async def _(
             - QGIS steps (`phase_1_image_processing/step_2_orthomosaic_to_tiling/a_qgis/`)
               run from the QGIS Python console, outside `requirements.txt`.
 
-            See `workflow/docs/REPRODUCTION.md` for the complete script-by-script map.
+            See `docs/REPRODUCTION.md` for the complete script-by-script map.
             """), kind="warn"),
         ]
     else:
@@ -710,7 +709,7 @@ async def _(
         ], wrap=True),
         mo.md(
             "#### Cell 1 · Configure the step\n"
-            f"Use `workflow/{_module['path']}` from the complete workflow tree. "
+            f"Use `{_module['path']}` from the repository. "
             "Set the input/output locations and select compatible sensor settings. "
             "Any `/path/to/...` values below are placeholders, not available datasets."
         ),
@@ -748,7 +747,7 @@ async def _(
         }),
     ])
     _panels.append(mo.callout(mo.md(
-        "Run from the full `workflow/` tree using the modelling environment, not this "
+        "Run from the repository root using the modelling environment, not this "
         "small viewer environment. A single downloaded module may depend on neighbouring "
         "files. Current source defaults are not automatically the paper's exact run configuration."
     ), kind="info"))

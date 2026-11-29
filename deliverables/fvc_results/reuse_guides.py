@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from io_compat import read_text
+from io_compat import read_text, source_root
 from reuse import MODULES
 
 
@@ -31,21 +31,21 @@ EXAMPLES = {
     ),
     "architecture": (
         "python",
-        "# From workflow/phase_3_models/unet_site_models\n"
+        "# From phase_3_models/unet_site_models\n"
         "from model.unet_model_architecture import SpectralAdapter\n"
         "adapter = SpectralAdapter(in_channels=296, out_channels=32)\n"
         "# 296 ordered reflectance bands -> 32 learned channels",
     ),
     "augmentation": (
         "python",
-        "# From workflow/phase_3_models/unet_site_models\n"
+        "# From phase_3_models/unet_site_models\n"
         "from dataset.data_augmentation import get_train_augmentation\n"
         "transforms = get_train_augmentation()\n"
         "# Review the active sensor flags before transforming paired inputs.",
     ),
     "ss3fcn": (
         "python",
-        "# From workflow/phase_3_models/unet_site_models\n"
+        "# From phase_3_models/unet_site_models\n"
         "from model.ss3fcn import SS3FCN\n"
         "model = SS3FCN(in_channels=296, out_channels=3)\n"
         "# This constructs the architecture; it does not load a trained model.",
@@ -81,7 +81,7 @@ async def example_code(root: Path, key: str) -> tuple[str, str, str]:
         language, code = EXAMPLES[key]
         return language, code, "Example only: replace paths/settings and use the modelling environment."
     path = MODULES[key]["path"]
-    content = await read_text(root, root / "workflow" / path)
+    content = await read_text(root, source_root(root) / path)
     if path.endswith(".py") and "ArgumentParser(" in content:
         return "bash", f"python {path} --help", (
             "Start by inspecting the supported arguments; this is not a configured scientific run."

@@ -464,9 +464,6 @@ async def _(
             phases and scripts at its root (the exported site carries a copy). See `README.md` for environment and
             external data mapping; raw imagery, masks and checkpoints are not
             bundled. Training and inference have not been rerun for this viewer.
-
-            The former broad notebook/CSV explorer is preserved as
-            `archive_app.py`; its historical outputs are **not** paper results.
             """),
             mo.md(f"**TeX SHA-256:** `{_manifest['tex_sha256']}`  \n"
                   f"**PDF SHA-256:** `{_manifest['pdf_sha256']}`"),
@@ -523,7 +520,7 @@ async def _(
             ├── phase_2_reference_data/     # step_1 BE class … step_5 label downsampling
             ├── phase_3_models/
             │   ├── unet_site_models/       # architecture, training, inference, post_inference/
-            │   ├── unet_generic_model/
+            │   ├── random_forest_baseline/ # per-pixel RF benchmark baseline
             │   └── performance_metrics/
             ├── jetsonOrinAGX/              # ONNX → TensorRT edge benchmarks
             ├── docs/                       # METHODS.md, REPRODUCTION.md, ENVIRONMENT.md
@@ -785,7 +782,7 @@ async def _(
         if _checkpoint["family"] == "Random Forest":
             _panels.append(mo.md("""
             **Reuse saved RF models:** point `--model-dir` in
-            `future_work/random_forest_baseline/Scripts/evaluate_random_forest_zero_shot.py`
+            `phase_3_models/random_forest_baseline/Scripts/evaluate_random_forest_zero_shot.py`
             to a trusted directory containing the fold `.joblib` files.
             Supply paired `--image` / `--mask` rasters and a new `--output-dir`.
             Match the sensor, band order, reflectance scaling and training environment.

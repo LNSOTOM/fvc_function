@@ -8,7 +8,7 @@ from io_compat import read_text, source_root
 from reuse import MODULES
 
 
-RF_TRAIN = """python future_work/random_forest_baseline/Scripts/run_random_forest_baseline.py \\
+RF_TRAIN = """python phase_3_models/random_forest_baseline/Scripts/run_random_forest_baseline.py \\
   --image-dir /path/to/296_band_predictors \\
   --mask-dir /path/to/aligned_masks \\
   --split-root /path/to/original_fold_splits \\
@@ -16,7 +16,7 @@ RF_TRAIN = """python future_work/random_forest_baseline/Scripts/run_random_fores
   --folds 0 1 2 --trees 300 --max-features sqrt \\
   --min-samples-leaf 2 --max-samples-per-class 50000"""
 
-RF_ZERO = """python future_work/random_forest_baseline/Scripts/evaluate_random_forest_zero_shot.py \\
+RF_ZERO = """python phase_3_models/random_forest_baseline/Scripts/evaluate_random_forest_zero_shot.py \\
   --model-dir /path/to/trusted_rf_fold_models \\
   --image /path/to/external_296_band_tile.dat \\
   --mask /path/to/external_reference.tif \\

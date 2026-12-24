@@ -9,7 +9,7 @@ import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
-from build_bundle import extract_notebook, snapshot, write_json
+from workflow_snapshot import notebook_image, snapshot, write_json
 from reuse import MODULES, RF
 
 
@@ -117,28 +117,16 @@ def main() -> None:
     if args.windows_data_root:
         checkpoints.extend(windows_checkpoints(args.windows_data_root, args.powershell))
 
-    rf_notebook = extract_notebook(
-        repo / RF / "Scripts/rf_baseline_data_exploration.ipynb", repo, root
-    )
-    archive = json.loads((root / "data/bundle.json").read_text(encoding="utf-8"))
-    augmentation = next(
-        n for n in archive["notebooks"] if n["name"] == "augmentation_inspection.ipynb"
-    )
-    examples = {}
-    for key, notebook, cell_number in (
-        ("rf", rf_notebook, 12), ("rf_zero", rf_notebook, 16),
-        ("augmentation", augmentation, 8),
-    ):
-        cell = next(cell for cell in notebook["cells"] if cell["cell"] == cell_number)
-        artifact = next(item for item in cell["artifacts"] if item["kind"] == "image")
-        examples[key] = {**artifact, "source": notebook["source"], "cell": cell_number}
+    rf_notebook = repo / RF / "Scripts/rf_baseline_data_exploration.ipynb"
+    augmentation = repo / "phase_3_models/unet_site_models/notebooks/augmentation_inspection.ipynb"
+    examples = {
+        key: notebook_image(notebook, repo, cell_number, root)
+        for key, notebook, cell_number in (
+            ("rf", rf_notebook, 12), ("rf_zero", rf_notebook, 16),
+            ("augmentation", augmentation, 8),
+        )
+    }
 
-    # Keep the existing archive's source manifest consistent with the refreshed snapshot.
-    bundle_path = root / "data/bundle.json"
-    bundle = json.loads(bundle_path.read_text(encoding="utf-8"))
-    bundle["workflow_files"] = workflow
-    bundle["workflow_refreshed_at"] = datetime.now(timezone.utc).isoformat()
-    write_json(bundle_path, bundle)
     manifest = {
         "schema_version": 1, "captured_at": datetime.now(timezone.utc).isoformat(),
         "modules": modules, "checkpoints": checkpoints, "examples": examples,

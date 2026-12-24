@@ -24,7 +24,7 @@ async def _():
     root = Path(__file__).resolve().parent
     paper = await load_paper(root)
     sample_header = (
-        root.parents[1] / "future_work/random_forest_baseline/Data/imagery_sites"
+        root.parents[1] / "phase_3_models/random_forest_baseline/Data/imagery_sites"
         / "site01_trained/inputs_predictors-masks/tiles_hyperspectral_113.hdr"
     )
     return Path, TABLES, alt, base64, core, math, mo, mosaic, np, paper, pd, sample_header

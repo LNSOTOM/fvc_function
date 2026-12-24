@@ -76,7 +76,7 @@ fvc_function/
 ├── scripts/                         # Phase driver scripts (+ lib/fvc_env.sh)
 ├── phase_1_image_processing/        # step_1 reprojection … step_5 band stacking
 ├── phase_2_reference_data/          # step_1 BE class … step_5 label downsampling
-├── phase_3_models/                  # unet_site_models/, unet_generic_model/, performance_metrics/
+├── phase_3_models/                  # unet_site_models/, random_forest_baseline/, performance_metrics/
 ├── jetsonOrinAGX/                   # Edge benchmarks, ONNX → TensorRT export
 ├── docs/                            # Methods, reproduction map, environment
 └── environment.yml, requirements.txt

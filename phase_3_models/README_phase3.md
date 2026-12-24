@@ -50,9 +50,13 @@ phase_3_models/
 │       ├── cnn_class_mean_spectra.py       # Per-class mean spectra from predictions
 │       ├── spectral_relevance_best_model.py # Band relevance analysis
 │       └── growth_form_condition_analysis.py
-├── unet_generic_model/                     # Single generic model across all sites
+├── random_forest_baseline/                 # Per-pixel Random Forest benchmark baseline (see its README)
 └── performance_metrics/                    # Loss curves, IoU boxplots, F1 violin plots
 ```
+
+The generic (all-sites) U-Net from the earlier RGB/multispectral study
+([Sotomayor et al., 2025](https://doi.org/10.1007/s10980-025-02193-y)) is not part of this
+workflow; its code is in [LNSOTOM/fvc_composition](https://github.com/LNSOTOM/fvc_composition).
 
 ## Usage
 

@@ -10,7 +10,7 @@ from io_compat import read_bytes, read_source
 
 
 MODEL = "phase_3_models/unet_site_models/"
-RF = "future_work/random_forest_baseline/"
+RF = "phase_3_models/random_forest_baseline/"
 MODULES = {
     "paths": {
         "name": "Project path resolver",

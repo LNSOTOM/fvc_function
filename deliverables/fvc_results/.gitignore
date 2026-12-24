@@ -3,7 +3,7 @@ __pycache__/
 __marimo__/
 *.pyc
 report.html
-# Figures/notebook plots are regenerated locally (refresh_paper.py, build_bundle.py, refresh_reuse.py).
+# Figures/notebook plots are regenerated locally (refresh_paper.py, refresh_reuse.py).
 *.png
 !data/
 !assets/

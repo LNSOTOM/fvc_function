@@ -10,7 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from build_bundle import snapshot
+from workflow_snapshot import snapshot
 
 
 OUTPUT_MAX_BYTES = "40000000"

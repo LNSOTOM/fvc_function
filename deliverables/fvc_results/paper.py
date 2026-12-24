@@ -60,7 +60,7 @@ async def image_or_note(mo, root: Path, path: Path, alt: str, width: str | None 
         return mo.image(src=await read_bytes(root, path), alt=alt, width=width)
     return mo.callout(mo.md(
         f"Image not available locally: `{path.name}`. PNG files are not committed; "
-        "run `refresh_paper.py`, `build_bundle.py` or `refresh_reuse.py` to regenerate them."
+        "run `refresh_paper.py` or `refresh_reuse.py` to regenerate them."
     ), kind="neutral")
 
 

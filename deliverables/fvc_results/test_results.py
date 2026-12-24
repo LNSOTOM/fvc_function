@@ -1,4 +1,4 @@
-import hashlib
+import json
 import ast
 import importlib.util
 import tempfile
@@ -7,80 +7,31 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from results import csv_rows, experiment_rows, fold_summary, load_bundle, table_rows, table_topics
 from paper import FIGURES, TABLES, digest, load_paper, paper_table
 from paper_sections import METHODS, RESULTS, REVIEWED_TEX_SHA256
 from reuse import MODULES, TOPIC_MODULES, checkpoint_families, load_reuse, module_ids, source_bytes
 from reuse_guides import example_code, visual_example
-from io_compat import snapshot_bytes, source_root
+from io_compat import source_root
+from workflow_snapshot import notebook_image, snapshot
 
 
 class ResultTests(unittest.TestCase):
-    def test_html_is_text_only_and_keeps_index(self):
-        rows = table_rows(
-            "<table><tr><th></th><th>F1</th></tr>"
-            "<tr><th>NPV</th><td><b>0.71</b></td></tr></table>"
-        )
-        self.assertEqual(rows, [{"index [1]": "NPV", "F1 [2]": "0.71"}])
-
-    def test_missing_table_is_explicit(self):
-        with self.assertRaises(ValueError):
-            table_rows("<div>not a table</div>")
-
-    def test_csv_quotes(self):
-        self.assertEqual(csv_rows('run,value\n"a,b",0.7\n'), [{"run": "a,b", "value": "0.7"}])
-
-    def test_missing_bundle_is_explicit(self):
-        with tempfile.TemporaryDirectory() as directory:
-            with self.assertRaises(FileNotFoundError):
-                load_bundle(Path(directory))
-
-    def test_fold_summary_separates_protocols(self):
-        rows = [
-            {"Run": "MICA_s152", "Archive": archive, "OA": value,
-             "mIoU": value, "F1_NPV": value, "IoU_NPV": value}
-            for archive, value in [("current", 0.6), ("current", 0.8), ("before", 0.1)]
-        ]
-        summary = fold_summary(rows)
-        self.assertAlmostEqual(summary[0]["F1_NPV"], 0.7)
-        self.assertEqual(summary[0]["Folds"], 2)
-        self.assertIsNone(summary[1]["F1_NPV SD"])
-
-    def test_external_table_discovery(self):
-        self.assertIn("External validation", table_topics("rf/zero_shot_site13/summary.csv"))
-
-    def test_real_bundle_and_assets(self):
+    def test_workflow_snapshot_covers_repository_sources(self):
         root = Path(__file__).resolve().parent
-        bundle = load_bundle(root)
-        self.assertEqual(len(bundle["notebooks"]), 15)
-        self.assertTrue(experiment_rows(bundle))
-        for notebook in bundle["notebooks"]:
-            self.assertTrue((source_root(root) / notebook["source"]).is_file())
-            for cell in notebook["cells"]:
-                self.assertGreater(cell["cell"], 0)
-                for artifact in cell["artifacts"]:
-                    if artifact["kind"] == "image" and (root / artifact["path"]).is_file():
-                        image = (root / artifact["path"]).read_bytes()
-                        self.assertEqual(hashlib.sha256(image).hexdigest(), artifact["sha256"])
-        sources = source_root(root)
-        for record in bundle["workflow_files"]:
-            path = sources / record["path"]
-            # A workflow/ copy holds snapshot bytes; the repository holds the originals.
-            data = path.read_bytes() if (root / "workflow").is_dir() else snapshot_bytes(path.read_bytes(), Path(record["path"]))
-            self.assertEqual(hashlib.sha256(data).hexdigest(), record["snapshot_sha256"])
+        records = {record["path"]: record for record in snapshot(source_root(root))}
+        self.assertIn("phase_3_models/random_forest_baseline/Scripts/run_random_forest_baseline.py", records)
+        self.assertFalse(any(path.startswith("future_work/") for path in records))
+        for module in MODULES.values():
+            self.assertIn(module["path"], records)
 
-    @unittest.skipUnless(importlib.util.find_spec("marimo"), "viewer environment required")
-    def test_archived_marimo_sections_execute(self):
-        from archive_app import app
-
-        for section in (
-            "Overview", "Model comparisons", "External validation",
-            "Spatial scale & patches", "Augmentation", "Spectral analysis", "Reproduce",
-        ):
-            with self.subTest(section=section):
-                outputs, definitions = app.run(defs={"section": SimpleNamespace(value=section)})
-                self.assertTrue(outputs)
-                self.assertEqual(definitions["section"].value, section)
+    def test_reuse_example_images_match_their_notebooks(self):
+        root = Path(__file__).resolve().parent
+        repo = source_root(root)
+        examples = json.loads((root / "data/reuse.json").read_text(encoding="utf-8"))["examples"]
+        for key, example in examples.items():
+            with self.subTest(example=key), tempfile.TemporaryDirectory() as directory:
+                extracted = notebook_image(repo / example["source"], repo, example["cell"], Path(directory))
+                self.assertEqual(extracted, example)
 
     def test_paper_tables_and_figures(self):
         root = Path(__file__).resolve().parent

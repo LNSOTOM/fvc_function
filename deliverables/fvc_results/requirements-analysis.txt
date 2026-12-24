@@ -1,6 +1,0 @@
--r requirements.txt
-numpy
-pandas
-altair
-onnxruntime
-rasterio

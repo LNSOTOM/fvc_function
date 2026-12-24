@@ -155,10 +155,9 @@ valid annotation extents map to `-1` (training ignore index); NoData is written 
 
 ## Models
 
-**Results deliverable** — [portable marimo explorer and workflow snapshot](deliverables/fvc_results/README.md)
-for internal model comparisons, external validation, spatial scale/patches,
-augmentation and spectral analysis. Saved notebook outputs and dataset metrics
-retain their provenance; the original pipeline is unchanged.
+**Results viewer** — the [interactive paper viewer](https://lnsotom.github.io/fvc_function/paper-viewer.html)
+covers the manuscript's methods and results, model comparisons, external validation,
+spatial scale/patches, augmentation and spectral analysis, with links back to the code here.
 
 **U-Net (site-specific)** — spectral U-Net with optional band-attention transformer, trained
 per sensor profile (MicaSense 10-band and 5-band stacked, FX10, FX17, FX10+FX17) with

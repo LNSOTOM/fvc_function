@@ -23,7 +23,7 @@ phase_3_models/random_forest_baseline/
 │   │       │   └── mask_tiles_hyperspectral_2.tif     (reference mask)
 │   │       └── prediction/
 │   │           └── rf_fold1_tile2_zero_shot.tif       (RF fold-1 zero-shot prediction)
-│   └── Model_pkls/
+│   └── models/
 │       ├── README.md             (models exceed GitHub's 100 MB limit → gitignored;
 │       │                          README gives the data-drive source + full provenance)
 │       └── random_forest_fold_{0,1,2}.joblib  (present locally, not committed)

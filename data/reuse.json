@@ -396,37 +396,37 @@
       "symbols": [
         {
           "name": "run_streaming_inference",
-          "line": 253
+          "line": 369
         },
         {
           "name": "build_parser",
-          "line": 434
+          "line": 583
         },
         {
           "name": "main",
-          "line": 462
+          "line": 613
         }
       ],
       "original_path": "/home/uqlsoto1/code_phd/fvc_function/phase_3_models/unet_site_models/inference_FVCmapping_streaming.py",
-      "sha256": "2042fb767801e7854593915106d753a5361b2d62ef0c9a38df8cc803c90ba220"
+      "sha256": "57dacb3078150df5ef465a7e145d9e00009ffd98c487c45530aaaac714a9822f"
     },
     "uncertainty": {
       "symbols": [
         {
           "name": "run_tile_uncertainty",
-          "line": 57
+          "line": 110
         },
         {
           "name": "build_parser",
-          "line": 165
+          "line": 227
         },
         {
           "name": "main",
-          "line": 180
+          "line": 245
         }
       ],
       "original_path": "/home/uqlsoto1/code_phd/fvc_function/phase_3_models/unet_site_models/inference_tile_uncertainty_streaming.py",
-      "sha256": "99bd6d7faf37e4ddfbb30dd5d0b137ba8b5a9f25ad7e22e51ce91eb1cf7e140b"
+      "sha256": "87868875606f8655aa8aa0e6baae19f15e5d687ec298343b2f40436c0849b5b8"
     },
     "external": {
       "symbols": [
@@ -442,63 +442,63 @@
       "symbols": [
         {
           "name": "InputPair",
-          "line": 38
+          "line": 40
         },
         {
           "name": "read_wavelengths",
-          "line": 66
+          "line": 68
         },
         {
           "name": "parse_class_labels",
-          "line": 109
+          "line": 111
         },
         {
           "name": "parse_wavelength_targets",
-          "line": 133
+          "line": 135
         },
         {
           "name": "nearest_wavelength_bands",
-          "line": 145
+          "line": 147
         },
         {
           "name": "discover_prediction_rasters",
-          "line": 175
+          "line": 177
         },
         {
           "name": "find_hyperspectral_for_prediction",
-          "line": 223
+          "line": 225
         },
         {
           "name": "build_input_pairs",
-          "line": 288
+          "line": 290
         },
         {
           "name": "summarize_mean_spectra",
-          "line": 444
+          "line": 446
         },
         {
           "name": "write_plot",
-          "line": 507
+          "line": 509
         },
         {
           "name": "write_boxplot",
-          "line": 557
+          "line": 559
         },
         {
           "name": "write_violin_plot",
-          "line": 604
+          "line": 606
         },
         {
           "name": "parse_args",
-          "line": 655
+          "line": 657
         },
         {
           "name": "main",
-          "line": 723
+          "line": 725
         }
       ],
       "original_path": "/home/uqlsoto1/code_phd/fvc_function/phase_3_models/unet_site_models/post_inference/cnn_class_mean_spectra.py",
-      "sha256": "1d99501e154affbcab3f67d3409038f7d4adfff6e9d2189d5480d6b0f3004e4d"
+      "sha256": "eb6f777854776a70599df9758d6bb92254e45a173857f14b23b17a8bb4dd135a"
     },
     "indices": {
       "symbols": [
@@ -650,31 +650,31 @@
       "symbols": [
         {
           "name": "read_wavelengths",
-          "line": 70
+          "line": 72
         },
         {
           "name": "parse_class_labels",
-          "line": 107
+          "line": 109
         },
         {
           "name": "SpectraAccumulator",
-          "line": 118
+          "line": 120
         },
         {
           "name": "run",
-          "line": 212
+          "line": 214
         },
         {
           "name": "build_parser",
-          "line": 396
+          "line": 398
         },
         {
           "name": "main",
-          "line": 430
+          "line": 432
         }
       ],
       "original_path": "/home/uqlsoto1/code_phd/fvc_function/phase_3_models/unet_site_models/post_inference/uncertainty_stratified_spectra.py",
-      "sha256": "aa4bb870955f58a4fa32480fba29b63f9f6bd7d9f4d9d5bcafe3dd010c76d999"
+      "sha256": "c79920617a6807dd1bccea76597f2d030b9da8d0904c573b7ea2071e6681f8ed"
     },
     "onnx": {
       "symbols": [],

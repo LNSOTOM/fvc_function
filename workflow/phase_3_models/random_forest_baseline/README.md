@@ -7,7 +7,7 @@ segmentation pipeline.
 ## Structure
 
 ```
-future_work/random_forest_baseline/
+phase_3_models/random_forest_baseline/
 ├── README.md                     ← this overview
 ├── Data/
 │   ├── imagery_sites/

@@ -67,11 +67,6 @@ leafmap>=0.35
 # --- utilities ----------------------------------------------------------
 psutil>=7.0
 
-# --- optional -----------------------------------------------------------
-# laspy is needed only by the LiDAR/CHM scripts under
-# phase_3_models/unet_site_models/future_work/step_6_lidar/
-laspy>=2.5
-
 # NOT installable from PyPI:
 #   qgis  - phase_1_image_processing/step_2_orthomosaic_to_tiling/a_qgis/ is
 #           run from inside the QGIS Python console, not this environment.

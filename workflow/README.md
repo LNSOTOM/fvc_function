@@ -11,6 +11,14 @@ UAS orthomosaics → aligned grid → tiles + predictor cubes
                 → U-Net per sensor profile → FVC maps + uncertainty + spectral analysis
 ```
 
+## Paper and guide
+
+- **Paper:** Sotomayor, L.N., Lucieer, A., Haynes, R., Turner, D., Barthélemy, J., Kattenborn, T.
+  *A CNN with spectral-channel adaptation for interpretable and edge-ready fractional vegetation
+  cover mapping using UAS multispectral and imaging spectroscopy.* EarthArXiv preprint (in revision).
+  [doi:10.31223/X5PV20](https://doi.org/10.31223/X5PV20)
+- **Workflow guide and results viewer:** <https://lnsotom.github.io/fvc_function/>
+
 ## Python API (`hyperFVC`)
 
 Install from the repository root with Python 3.10 or newer:
@@ -68,7 +76,7 @@ fvc_function/
 ├── scripts/                         # Phase driver scripts (+ lib/fvc_env.sh)
 ├── phase_1_image_processing/        # step_1 reprojection … step_5 band stacking
 ├── phase_2_reference_data/          # step_1 BE class … step_5 label downsampling
-├── phase_3_models/                  # unet_site_models/, unet_generic_model/, performance_metrics/
+├── phase_3_models/                  # unet_site_models/, random_forest_baseline/, performance_metrics/
 ├── jetsonOrinAGX/                   # Edge benchmarks, ONNX → TensorRT export
 ├── docs/                            # Methods, reproduction map, environment
 └── environment.yml, requirements.txt

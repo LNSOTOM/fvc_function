@@ -18,5 +18,4 @@ report.html
 !*.yml
 !*.ipynb
 !paper/
-!paper/*.pdf
 !paper/*.tex

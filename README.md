@@ -1,3 +1,5 @@
+[![hyperFVC — Map vegetation functional states from drone multispectral and hyperspectral imagery. FX10–FX17 true colour, reference labels and CNN M5 predictions for a held-out tile at the source site and a zero-shot tile at the external site; classes are bare earth (BE), non-photosynthetic vegetation (NPV) and photosynthetic vegetation (PV).](docs/figures/fvc-function-header.webp)](https://lnsotom.github.io/fvc_function/)
+
 # fvc_function
 
 Fractional vegetation cover (FVC) semantic segmentation pipeline: UAS orthomosaics — RGB,

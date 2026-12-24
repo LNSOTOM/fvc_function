@@ -9,7 +9,7 @@ authors:
     given-names: Laura N.
     orcid: "https://orcid.org/0000-0001-9791-2193"
     affiliation: University of Tasmania
-version: "1.0.0"
+version: "1.0.1"
 date-released: "2026-12-24"
 abstract: >-
   Code to reproduce the paper's workflow: UAS orthomosaic processing, FVC

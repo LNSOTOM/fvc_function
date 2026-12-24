@@ -19,7 +19,7 @@ UAS orthomosaics → aligned grid → tiles + predictor cubes
   [doi:10.31223/X5PV20](https://doi.org/10.31223/X5PV20)
 - **Workflow guide and results viewer:** <https://lnsotom.github.io/fvc_function/>
 - **Citation and license:** cite the paper above (see [CITATION.cff](CITATION.cff));
-  the code is released under the [MIT License](LICENSE). Release `v1.0.0` is the
+  the code is released under the [MIT License](LICENSE). Release `v1.0.1` is the
   version that accompanies the paper.
 
 ## Python API (`hyperFVC`)

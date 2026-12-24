@@ -41,7 +41,9 @@ import pandas as pd
 import rasterio
 
 
-DEFAULT_CLASS_LABELS = {1: "PV", 2: "NPV", 3: "BE"}
+# The repository's inference scripts write 0 = BE, 1 = NPV, 2 = PV (255 = nodata), the same
+# coding as the reference masks. Pass --class-labels for predictions coded otherwise.
+DEFAULT_CLASS_LABELS = {0: "BE", 1: "NPV", 2: "PV"}
 DEFAULT_MASK_CLASS_LABELS = {0: "BE", 1: "NPV", 2: "PV"}
 STRATUM_COLORS = {"high": "#d62728", "low": "#1f77b4"}
 
@@ -404,7 +406,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--class-labels",
         nargs="*",
         default=None,
-        help="Prediction class labels as value:name pairs, e.g. 1:PV 2:NPV 3:BE.",
+        help="Prediction class labels as value:name pairs (default 0:BE 1:NPV 2:PV, as written by the inference scripts).",
     )
     parser.add_argument(
         "--mask-class-labels",

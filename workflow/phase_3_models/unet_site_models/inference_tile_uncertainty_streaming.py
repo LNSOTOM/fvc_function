@@ -3,6 +3,18 @@
 
 This script reuses ``mc_dropout_prediction`` from ``inference_uncertainties_mapping.py``
 without importing that file's notebook-style top-level analysis blocks.
+
+``--measures`` selects the output bands. The default, ``logit_std``, is the measure used
+in the manuscript: the standard deviation of the logits across passes, averaged over
+classes (one band, unchanged). The probability-based measures apply softmax to each pass's
+logits p_t and, with p_mean the mean over the T passes and H the entropy in nats:
+
+    predictive_entropy   H(p_mean)                      total uncertainty
+    expected_entropy     mean_t H(p_t)                  ambiguity the passes agree on (aleatoric proxy)
+    mutual_information   H(p_mean) - mean_t H(p_t)      disagreement between passes (epistemic)
+
+Several measures are computed from the same passes and written as one band each, in the
+order given. With overlapping windows each band is blended with the same feathered weights.
 """
 
 from __future__ import annotations
@@ -41,7 +53,48 @@ def _feather_weights(height: int, width: int, power: float) -> np.ndarray:
     return np.maximum(weights, np.float32(1e-3)).astype(np.float32, copy=False)
 
 
-def _load_mc_dropout_prediction(uncertainty_script: Path):
+MEASURES = ("logit_std", "predictive_entropy", "expected_entropy", "mutual_information")
+MEASURE_TAGS = {
+    "logit_std": "mean_mc_dropout_std_across_classes",
+    "predictive_entropy": "entropy_of_mean_softmax_nats",
+    "expected_entropy": "mean_softmax_entropy_across_passes_nats",
+    "mutual_information": "predictive_minus_expected_entropy_nats",
+}
+
+
+def _parse_measures(text: str) -> list[str]:
+    measures = [item.strip() for item in str(text).split(",") if item.strip()]
+    unknown = sorted(set(measures) - set(MEASURES))
+    if not measures or unknown or len(set(measures)) != len(measures):
+        raise ValueError(f"--measures takes a comma-separated subset of {', '.join(MEASURES)}; got {text!r}")
+    return measures
+
+
+def _entropy(probabilities: torch.Tensor, dim: int) -> torch.Tensor:
+    return -(probabilities * torch.log(probabilities.clamp_min(1e-12))).sum(dim=dim)
+
+
+def _mc_dropout_measures(enable_mc_dropout, model, tile_tensor, num_passes: int, measures: list[str]) -> np.ndarray:
+    """All requested measures from one set of MC-dropout passes, as (len(measures), H, W)."""
+    if num_passes < 2:
+        raise ValueError("MC dropout needs at least two passes")
+    model.eval()
+    enable_mc_dropout(model)
+    with torch.no_grad():
+        logits = torch.stack([model(tile_tensor)[0].float() for _ in range(num_passes)])  # [T, C, H, W]
+    probabilities = torch.softmax(logits, dim=1)
+    predictive = _entropy(probabilities.mean(dim=0), dim=0)
+    expected = _entropy(probabilities, dim=1).mean(dim=0)
+    values = {
+        "logit_std": logits.std(dim=0).mean(dim=0),
+        "predictive_entropy": predictive,
+        "expected_entropy": expected,
+        "mutual_information": (predictive - expected).clamp_min(0),
+    }
+    return np.stack([values[name].cpu().numpy().astype(np.float32) for name in measures])
+
+
+def _load_mc_dropout_functions(uncertainty_script: Path):
     source = uncertainty_script.read_text()
     module = ast.parse(source, filename=str(uncertainty_script))
     function_nodes = [
@@ -51,13 +104,15 @@ def _load_mc_dropout_prediction(uncertainty_script: Path):
     ]
     namespace = {"torch": torch}
     exec(compile(ast.Module(body=function_nodes, type_ignores=[]), str(uncertainty_script), "exec"), namespace)
-    return namespace["mc_dropout_prediction"]
+    return namespace["enable_mc_dropout"], namespace["mc_dropout_prediction"]
 
 
 def run_tile_uncertainty(args: argparse.Namespace) -> Path:
     streaming._import_runtime_modules()
     config_param = streaming.config_param
-    mc_dropout_prediction = _load_mc_dropout_prediction(Path(args.uncertainty_script))
+    enable_mc_dropout, mc_dropout_prediction = _load_mc_dropout_functions(Path(args.uncertainty_script))
+    measures = _parse_measures(args.measures)
+    legacy = measures == ["logit_std"]   # the manuscript's output, computed exactly as before
 
     input_path = streaming._resolve_inference_input_path(str(args.input_raster))
     input_path = streaming._resolve_envi_header_to_data_path(input_path)
@@ -88,7 +143,7 @@ def run_tile_uncertainty(args: argparse.Namespace) -> Path:
             profile = src.profile.copy()
             profile.update(
                 driver="GTiff",
-                count=1,
+                count=len(measures),
                 dtype=rasterio.float32,
                 nodata=np.nan,
                 compress="DEFLATE",
@@ -109,21 +164,24 @@ def run_tile_uncertainty(args: argparse.Namespace) -> Path:
                     backend_artifact=str(backend_artifact_path),
                     inference_tile_size=str(tile_size),
                     inference_input_bands=",".join(str(index) for index in band_indexes),
-                    uncertainty="mean_mc_dropout_std_across_classes",
+                    uncertainty=",".join(MEASURE_TAGS[name] for name in measures),
                     mc_dropout_passes=str(args.num_passes),
                     feather_mode=str(feather_mode),
                     window_stride=str(window_stride),
                 )
 
+                if not legacy:
+                    dst.update_tags(measures=",".join(measures))
+                    dst.descriptions = tuple(measures)
                 if feather_mode:
-                    value_sum = np.zeros((src.height, src.width), dtype=np.float32)
+                    value_sum = np.zeros((len(measures), src.height, src.width), dtype=np.float32)
                     weight_sum = np.zeros((src.height, src.width), dtype=np.float32)
 
                 for window in _iter_windows(src.width, src.height, tile_size, stride=window_stride):
                     valid_height = int(window.height)
                     valid_width = int(window.width)
                     valid_mask = streaming._build_valid_data_mask(src, window, band_indexes)
-                    uncertainty = np.full((valid_height, valid_width), np.nan, dtype=np.float32)
+                    uncertainty = np.full((len(measures), valid_height, valid_width), np.nan, dtype=np.float32)
                     if np.any(valid_mask):
                         tile = src.read(indexes=band_indexes, window=window)
                         tile = streaming.maybe_scale_float_reflectance_image(tile)
@@ -134,26 +192,30 @@ def run_tile_uncertainty(args: argparse.Namespace) -> Path:
                         padded_tile = streaming._pad_tile(tile, tile_size)
                         tile_batch = np.expand_dims(padded_tile.astype(np.float32, copy=False), axis=0)
                         tile_tensor = torch.from_numpy(tile_batch).contiguous().to(config_param.DEVICE)
-                        _, std_pred = mc_dropout_prediction(inference_model, tile_tensor, num_passes=args.num_passes)
-                        uncertainty_full = torch.mean(std_pred, dim=1).detach().cpu().numpy()[0].astype(np.float32)
-                        uncertainty = uncertainty_full[:valid_height, :valid_width]
-                        uncertainty[~valid_mask] = np.nan
+                        if legacy:
+                            _, std_pred = mc_dropout_prediction(inference_model, tile_tensor, num_passes=args.num_passes)
+                            uncertainty_full = torch.mean(std_pred, dim=1).detach().cpu().numpy()[0].astype(np.float32)[None]
+                        else:
+                            uncertainty_full = _mc_dropout_measures(enable_mc_dropout, inference_model, tile_tensor,
+                                                                    args.num_passes, measures)
+                        uncertainty = uncertainty_full[:, :valid_height, :valid_width]
+                        uncertainty[:, ~valid_mask] = np.nan
 
                     if feather_mode:
                         window_weights = _feather_weights(valid_height, valid_width, float(args.feather_power))
                         window_weights = window_weights * valid_mask.astype(np.float32)
                         row_slice = slice(int(window.row_off), int(window.row_off) + valid_height)
                         col_slice = slice(int(window.col_off), int(window.col_off) + valid_width)
-                        value_sum[row_slice, col_slice] += np.nan_to_num(uncertainty, nan=0.0) * window_weights
+                        value_sum[:, row_slice, col_slice] += np.nan_to_num(uncertainty, nan=0.0) * window_weights
                         weight_sum[row_slice, col_slice] += window_weights
                     else:
-                        dst.write(uncertainty, 1, window=window)
+                        dst.write(uncertainty, window=window)
 
                 if feather_mode:
-                    output = np.full((src.height, src.width), np.nan, dtype=np.float32)
+                    output = np.full((len(measures), src.height, src.width), np.nan, dtype=np.float32)
                     valid = weight_sum > 0
-                    output[valid] = value_sum[valid] / weight_sum[valid]
-                    dst.write(output, 1)
+                    output[:, valid] = value_sum[:, valid] / weight_sum[valid]
+                    dst.write(output)
         finally:
             if aligned_src is not None:
                 aligned_src.close()
@@ -173,6 +235,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--window-stride", type=int, default=0, help="Stride between inference windows; defaults to the tile size.")
     parser.add_argument("--feather-power", type=float, default=1.5, help="Center-weighting applied when window stride is smaller than the tile size.")
     parser.add_argument("--num-passes", type=int, default=50)
+    parser.add_argument("--measures", default="logit_std",
+                        help="Comma-separated output bands: " + ", ".join(MEASURES) + ". Default logit_std "
+                             "(the manuscript's measure, one band).")
     parser.add_argument("--overwrite", action="store_true")
     return parser
 

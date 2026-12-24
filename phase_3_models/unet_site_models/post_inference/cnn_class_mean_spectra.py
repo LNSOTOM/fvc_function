@@ -26,7 +26,9 @@ if __name__ not in sys.modules:
     sys.modules[__name__] = types.ModuleType(__name__)
 
 
-DEFAULT_CLASS_LABELS = {1: "PV", 2: "NPV", 3: "BE"}
+# The repository's inference scripts write 0 = BE, 1 = NPV, 2 = PV (255 = nodata), the same
+# coding as the reference masks. Pass --class-labels for predictions coded otherwise.
+DEFAULT_CLASS_LABELS = {0: "BE", 1: "NPV", 2: "PV"}
 DEFAULT_OUTPUT_CSV = Path("cnn_class_mean_spectra.csv")
 DEFAULT_OUTPUT_PNG = Path("cnn_class_mean_spectra.png")
 RASTER_SUFFIXES = (".tif", ".tiff", ".dat", ".img", ".bsq", ".bil", ".bip")
@@ -670,7 +672,7 @@ def parse_args() -> argparse.Namespace:
         "--class-label",
         action="append",
         default=[],
-        help="Class mapping as VALUE:NAME. May be repeated or comma-separated. Default: 1:PV,2:NPV,3:BE.",
+        help="Class mapping as VALUE:NAME. May be repeated or comma-separated. Default: 0:BE,1:NPV,2:PV (as written by the inference scripts).",
     )
     parser.add_argument(
         "--reflectance-scale",

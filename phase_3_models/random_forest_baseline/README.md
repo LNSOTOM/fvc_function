@@ -9,7 +9,7 @@ segmentation pipeline.
 ```
 phase_3_models/random_forest_baseline/
 ├── README.md                     ← this overview
-├── Data/
+├── data/
 │   ├── imagery_sites/
 │   │   ├── site01_trained/       ← source-site (SASMDD0001) held-out benchmark tile
 │   │   │   ├── inputs_predictors-masks/
@@ -27,7 +27,7 @@ phase_3_models/random_forest_baseline/
 │       ├── README.md             (models exceed GitHub's 100 MB limit → gitignored;
 │       │                          README gives the data-drive source + full provenance)
 │       └── random_forest_fold_{0,1,2}.joblib  (present locally, not committed)
-└── Scripts/
+└── code/
     ├── run_random_forest_baseline.py        Fold-matched training and within-site evaluation.
     ├── evaluate_random_forest_zero_shot.py  Zero-shot cross-site evaluation of saved models.
     ├── run_fx10_fx17_random_forest_train_only.sh  Convenience launcher.
@@ -35,7 +35,7 @@ phase_3_models/random_forest_baseline/
     └── rf_baseline_data_exploration.ipynb   Data exploration and RF-versus-CNN benchmark.
 ```
 
-The notebook resolves the example imagery and models from `Data/` when present and otherwise
+The notebook resolves the example imagery and models from `data/` when present and otherwise
 falls back to the project data drive (`DATA_MODEL_ROOT`, default
 `/mnt/i/calperumResearch/data_model`).
 

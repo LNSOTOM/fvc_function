@@ -202,4 +202,4 @@ dmypy.json
 
 # The A0 conference poster is a deliverable, not a build artefact.
 !vegetation_functional_states_A0_portrait.pdf
-phase_3_models/random_forest_baseline/Data/Model_pkls/*.joblib
+phase_3_models/random_forest_baseline/data/Model_pkls/*.joblib

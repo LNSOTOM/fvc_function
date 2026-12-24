@@ -297,6 +297,47 @@ or all blocks:
 python phase_3_models/unet_site_models/run_senescence_analysis.py all
 ```
 
+### Streaming inference: overlapping windows
+
+`inference_FVCmapping_streaming.py` predicts a large raster one window at a time
+(window = the model's tile size, e.g. 152 or 304 px). Two options control how windows are placed:
+
+| Option | Env var | Default | Effect |
+|---|---|---|---|
+| `--window-stride N` | `INFERENCE_WINDOW_STRIDE` | `0` | `0` (or `N` = tile size): windows side by side with no overlap. This is the original behaviour; it reproduces the saved predictions pixel for pixel. `0 < N < tile size`: windows overlap, and each pixel's class comes from the average softmax of every window covering it. |
+| `--feather-power P` | `INFERENCE_FEATHER_POWER` | `1.5` | Only with overlap. Weights each window's pixels by distance from its edge (raised to `P`), so window centres count more than window edges. |
+
+**Why overlap:** a pixel near a window edge has no spatial context beyond that edge (the
+model sees zero padding). Without overlap the MicaSense models predict NPV along every
+window edge. On Site 13 tile 15 at 10 cm, 57% of pixels within 6 px of an edge are NPV,
+against 22% inside windows and about 5% in the reference. With overlap every pixel is
+predicted near the centre of at least one window, and the grid lines disappear.
+
+**Which gives better results:** overlap at half the tile size (`--window-stride 76` for
+152 px models, `152` for 304 px models). It was never worse in the Site 13 external
+validation (frozen Site 1 checkpoints, tiles 2, 4, 7, 8, 15, pooled):
+
+| Model (reference masks) | Overall accuracy, no overlap | Overall accuracy, half-tile overlap |
+|---|---|---|
+| FX10–FX17 152 px (MSAVI) | 0.8714 | 0.8727 |
+| MicaSense 10 cm 152 px (draft) | 0.7271 | 0.7523 |
+| MicaSense 5 cm 304 px (5 cm MSAVI, not the mask version used in the paper) | 0.9206 | 0.9352 |
+
+The gain is large for MicaSense and small for FX10–FX17. A 304 px model on 304 px tiles
+has one window per tile, so the stride changes nothing there. Only feather power 1.5 has
+been tested. Overlap costs about 4 times the compute at half-tile stride. The paper's
+external-validation numbers used no overlap; keep `0` to reproduce them.
+
+```bash
+# overlap for a single run
+python phase_3_models/unet_site_models/inference_FVCmapping_streaming.py ... --window-stride 76
+
+# external validation drivers pass WINDOW_STRIDE through (use a fresh PRED_DIR;
+# existing predictions made with another stride are refused)
+WINDOW_STRIDE=76 PRED_DIR=/path/to/new_folder \
+bash scripts/run_site13_mica10_external_validation.sh
+```
+
 ### Run growth-form condition analysis (post-inference)
 
 After inference has written `stitched_prediction.tif`, run the growth-form workflow to summarise FVC class composition by growth form and write condition proxy outputs:

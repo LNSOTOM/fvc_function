@@ -107,6 +107,26 @@ def _iter_windows(width: int, height: int, window_size: int):
             )
 
 
+def _window_starts(length: int, window_size: int, stride: int) -> list[int]:
+    """Window offsets along one axis at ``stride``; the last window is flush with the edge."""
+    if length <= window_size:
+        return [0]
+    starts = list(range(0, length - window_size + 1, stride))
+    if starts[-1] != length - window_size:
+        starts.append(length - window_size)
+    return starts
+
+
+def _feather_weights(height: int, width: int, power: float) -> np.ndarray:
+    """Centre-weighted blending weights (same ramp as inference_tile_uncertainty_streaming.py)."""
+    row_ramp = np.clip(1.0 - np.abs(np.linspace(-1.0, 1.0, num=height, dtype=np.float32)), 0.0, 1.0)
+    col_ramp = np.clip(1.0 - np.abs(np.linspace(-1.0, 1.0, num=width, dtype=np.float32)), 0.0, 1.0)
+    weights = np.outer(row_ramp, col_ramp)
+    if power != 1.0:
+        weights = np.power(weights, float(power), dtype=np.float32)
+    return np.maximum(weights, np.float32(1e-3)).astype(np.float32, copy=False)
+
+
 def _build_valid_data_mask(src, window: Window, band_indexes: list[int]) -> np.ndarray:
     band_masks = src.read_masks(indexes=band_indexes, window=window)
     valid_data_mask = np.all(band_masks > 0, axis=0)
@@ -134,20 +154,116 @@ def _pad_tile(tile: np.ndarray, tile_size: int) -> np.ndarray:
     return padded
 
 
-def _predict_tile(model, tile: np.ndarray, *, backend: str, device, tile_size: int) -> np.ndarray:
+def _predict_logits(model, tile: np.ndarray, *, backend: str, device, tile_size: int) -> np.ndarray:
     tile = _pad_tile(tile, tile_size)
     tile_batch = np.expand_dims(tile.astype(np.float32, copy=False), axis=0)
 
     if backend == "onnx":
         input_name = model.get_inputs()[0].name
         output_name = model.get_outputs()[0].name
-        logits = model.run([output_name], {input_name: tile_batch})[0]
-    else:
-        tile_tensor = torch.from_numpy(tile_batch).contiguous().to(device)
-        with torch.no_grad():
-            logits = model(tile_tensor).detach().cpu().numpy()
+        return model.run([output_name], {input_name: tile_batch})[0]
+    tile_tensor = torch.from_numpy(tile_batch).contiguous().to(device)
+    with torch.no_grad():
+        return model(tile_tensor).detach().cpu().numpy()
 
+
+def _predict_tile(model, tile: np.ndarray, *, backend: str, device, tile_size: int) -> np.ndarray:
+    logits = _predict_logits(model, tile, backend=backend, device=device, tile_size=tile_size)
     return np.argmax(logits, axis=1)[0].astype(np.uint8, copy=False)
+
+
+def _predict_probabilities(model, tile: np.ndarray, *, backend: str, device, tile_size: int) -> np.ndarray:
+    """Softmax class probabilities, shape (classes, tile_size, tile_size)."""
+    logits = _predict_logits(model, tile, backend=backend, device=device, tile_size=tile_size)[0]
+    logits = logits.astype(np.float32, copy=False)
+    logits = logits - logits.max(axis=0, keepdims=True)
+    exp = np.exp(logits)
+    return exp / exp.sum(axis=0, keepdims=True)
+
+
+def _write_overlapping_prediction(
+    src,
+    dst,
+    *,
+    band_indexes: list[int],
+    model,
+    backend: str,
+    tile_size: int,
+    stride: int,
+    feather_power: float,
+    nodata_value: int,
+    dark_mask_threshold: float,
+    dark_mask_target_classes: set[int] | None,
+    class_counts: dict[int, int],
+    log_every: int,
+) -> int:
+    """Predict with overlapping windows and write the blended class mask.
+
+    Each window's softmax probabilities are multiplied by centre-weighted feather weights
+    and summed; the output class is the argmax of the sum. Without overlap, a CNN sees no
+    context beyond each window edge, which can leave seams along the window grid.
+
+    Memory stays bounded for large rasters: probabilities are accumulated in a buffer one
+    window tall and as wide as the raster, and rows are written as soon as no later
+    window row can reach them.
+    """
+    height, width = src.height, src.width
+    row_starts = _window_starts(height, tile_size, stride)
+    col_starts = _window_starts(width, tile_size, stride)
+    n_classes = int(config_param.OUT_CHANNELS)
+    buffer_rows = min(height, tile_size)
+    acc = np.zeros((n_classes, buffer_rows, width), dtype=np.float32)
+    weight_sum = np.zeros((buffer_rows, width), dtype=np.float32)
+    valid = np.zeros((buffer_rows, width), dtype=bool)
+    dark = np.zeros((buffer_rows, width), dtype=bool)
+    buffer_top = 0
+    total_windows = len(row_starts) * len(col_starts)
+    window_idx = 0
+    dark_count = 0
+
+    for row_index, row_off in enumerate(row_starts):
+        window_height = min(tile_size, height - row_off)
+        rows = slice(row_off - buffer_top, row_off - buffer_top + window_height)
+        for col_off in col_starts:
+            window_width = min(tile_size, width - col_off)
+            window = Window(col_off=col_off, row_off=row_off, width=window_width, height=window_height)
+            cols = slice(col_off, col_off + window_width)
+            valid_mask = _build_valid_data_mask(src, window, band_indexes)
+            valid[rows, cols] |= valid_mask
+            if np.any(valid_mask):
+                tile = src.read(indexes=band_indexes, window=window)
+                tile = maybe_scale_float_reflectance_image(tile)
+                tile = _coerce_inference_storage_dtype(tile)
+                dark[rows, cols] |= _dark_pixel_mask(tile, valid_mask, dark_mask_threshold)
+                if not np.all(valid_mask):
+                    tile = tile.astype(np.float32, copy=False)
+                    tile[:, ~valid_mask] = 0
+                probabilities = _predict_probabilities(
+                    model, tile, backend=backend, device=config_param.DEVICE, tile_size=tile_size,
+                )[:, :window_height, :window_width]
+                weights = _feather_weights(window_height, window_width, feather_power) * valid_mask
+                acc[:, rows, cols] += probabilities * weights
+                weight_sum[rows, cols] += weights
+            window_idx += 1
+            if window_idx == 1 or window_idx % int(log_every) == 0 or window_idx == total_windows:
+                logging.info("Processed window %d/%d", window_idx, total_windows)
+
+        # Rows above the next window row receive no further contributions: write them.
+        next_row = row_starts[row_index + 1] if row_index + 1 < len(row_starts) else height
+        done = next_row - buffer_top
+        ready = valid[:done] & (weight_sum[:done] > 0)
+        pred = np.full((done, width), nodata_value, dtype=np.uint8)
+        if np.any(ready):
+            pred[ready] = np.argmax(acc[:, :done][:, ready], axis=0).astype(np.uint8)
+        dark_count += _apply_dark_pixel_postprocess(pred, dark[:done], nodata_value, dark_mask_target_classes)
+        dst.write(pred, 1, window=Window(col_off=0, row_off=buffer_top, width=width, height=done))
+        _update_counts(class_counts, pred, nodata_value)
+        for array in (acc, weight_sum, valid, dark):
+            array[..., : buffer_rows - done, :] = array[..., done:, :]
+            array[..., buffer_rows - done :, :] = 0
+        buffer_top = next_row
+
+    return dark_count
 
 
 def _write_colormap_and_tags(dst) -> None:
@@ -264,6 +380,10 @@ def run_streaming_inference(args: argparse.Namespace) -> Path:
 
     tile_size = int(args.tile_size or _resolve_inference_tile_size())
     block_size = _normalize_block_size(args.block_size or tile_size)
+    window_stride = int(args.window_stride or 0)
+    overlapping = 0 < window_stride < tile_size
+    if window_stride < 0:
+        raise ValueError(f"--window-stride must be >= 0, got {window_stride}")
     nodata_value = int(args.mask_nodata)
 
     checkpoint_path = args.checkpoint_path or _resolve_model_checkpoint_path()
@@ -277,6 +397,8 @@ def run_streaming_inference(args: argparse.Namespace) -> Path:
     logging.info("Backend: %s", backend)
     logging.info("Backend artifact: %s", backend_artifact_path)
     logging.info("Tile size: %d", tile_size)
+    if overlapping:
+        logging.info("Overlapping windows: stride %d, feather power %.2f", window_stride, args.feather_power)
 
     class_counts: dict[int, int] = {}
     dark_postprocess_count = 0
@@ -316,7 +438,12 @@ def run_streaming_inference(args: argparse.Namespace) -> Path:
             for key in ("INTERLEAVE", "interleave"):
                 profile.pop(key, None)
 
-            total_windows = _count_windows(src.width, src.height, tile_size)
+            if overlapping:
+                total_windows = len(_window_starts(src.height, tile_size, window_stride)) * len(
+                    _window_starts(src.width, tile_size, window_stride)
+                )
+            else:
+                total_windows = _count_windows(src.width, src.height, tile_size)
             logging.info(
                 "Writing %s windows=%d size=%dx%d bands=%s",
                 output_mask,
@@ -336,8 +463,30 @@ def run_streaming_inference(args: argparse.Namespace) -> Path:
                     inference_tile_size=str(tile_size),
                     inference_input_bands=",".join(str(index) for index in band_indexes),
                 )
+                if overlapping:
+                    dst.update_tags(
+                        window_stride=str(window_stride),
+                        feather_power=str(args.feather_power),
+                        blending="feathered softmax average",
+                    )
+                    dark_postprocess_count += _write_overlapping_prediction(
+                        src,
+                        dst,
+                        band_indexes=band_indexes,
+                        model=inference_model,
+                        backend=backend,
+                        tile_size=tile_size,
+                        stride=window_stride,
+                        feather_power=float(args.feather_power),
+                        nodata_value=nodata_value,
+                        dark_mask_threshold=dark_mask_threshold,
+                        dark_mask_target_classes=dark_mask_target_classes,
+                        class_counts=class_counts,
+                        log_every=int(args.log_every),
+                    )
 
-                for window_idx, window in enumerate(_iter_windows(src.width, src.height, tile_size), start=1):
+                windows = () if overlapping else _iter_windows(src.width, src.height, tile_size)
+                for window_idx, window in enumerate(windows, start=1):
                     valid_height = int(window.height)
                     valid_width = int(window.width)
                     valid_mask = _build_valid_data_mask(src, window, band_indexes)
@@ -445,6 +594,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--output-gpkg", default="", help="Optional output polygon GeoPackage path.")
     parser.add_argument("--checkpoint-path", default=os.getenv("INFERENCE_CHECKPOINT_PATH", ""), help="Optional explicit .pth checkpoint.")
     parser.add_argument("--tile-size", type=int, default=int(os.getenv("INFERENCE_TILE_SIZE", "0") or 0), help="Window/tile size. Defaults to INFERENCE_TILE_SIZE/PATCH_SIZE.")
+    parser.add_argument("--window-stride", type=int, default=int(os.getenv("INFERENCE_WINDOW_STRIDE", "0") or 0), help="Stride between inference windows. 0 (default) or the tile size: non-overlapping windows. A smaller stride, e.g. half the tile size, blends the softmax probabilities of overlapping windows with feathered weights, which removes seams along window edges.")
+    parser.add_argument("--feather-power", type=float, default=float(os.getenv("INFERENCE_FEATHER_POWER", "1.5") or 1.5), help="Centre-weighting exponent for --window-stride blending. Default: 1.5.")
     parser.add_argument("--block-size", type=int, default=0, help="GeoTIFF block size. Defaults to tile size.")
     parser.add_argument("--mask-nodata", type=int, default=255, help="Nodata value for output mask.")
     parser.add_argument("--dark-mask-threshold", type=float, default=float(os.getenv("INFERENCE_DARK_MASK_THRESHOLD", "0") or 0), help="Optional median-band brightness threshold. Pixels at or below this value are written as nodata after prediction. Set 0 to disable.")

@@ -1,3 +1,5 @@
+[![hyperFVC — Map vegetation functional states from drone multispectral and hyperspectral imagery. FX10–FX17 true colour, reference labels and CNN M5 predictions for a held-out tile at the source site and a zero-shot tile at the external site; classes are bare earth (BE), non-photosynthetic vegetation (NPV) and photosynthetic vegetation (PV).](docs/figures/fvc-function-header.webp)](https://lnsotom.github.io/fvc_function/)
+
 # fvc_function
 
 Fractional vegetation cover (FVC) semantic segmentation pipeline: UAS orthomosaics — RGB,
@@ -167,6 +169,11 @@ per sensor profile (MicaSense 10-band and 5-band stacked, FX10, FX17, FX10+FX17)
 site-aware block cross-validation.
 
 - [Phase 3 README](phase_3_models/README_phase3.md) · [runbook](phase_3_models/README_RUNBOOK.md)
+- Streaming inference takes `--window-stride` (env `INFERENCE_WINDOW_STRIDE`). The default
+  `0` places windows side by side, as in the paper. Half the tile size (`76` for 152 px
+  models) blends overlapping windows and removes seams along window edges. That raised
+  Site 13 external-validation accuracy from 0.727 to 0.752 for MicaSense 10 cm
+  ([runbook](phase_3_models/README_RUNBOOK.md#streaming-inference-overlapping-windows)).
 
 **Edge deployment** — ONNX export and TensorRT benchmarks on Jetson Orin AGX.
 

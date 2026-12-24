@@ -15,6 +15,12 @@
 # Usage:
 #   IMAGE_DIR=... MASK_DIR=... CHECKPOINT_PATH=... \
 #     bash scripts/run_site2_external_validation.sh
+#
+# WINDOW_STRIDE (default 0 = non-overlapping windows) is passed to
+# inference_FVCmapping_streaming.py --window-stride. Half the tile size blends
+# overlapping windows and removes seams along window edges; the Site 13 MicaSense
+# models otherwise predict NPV along every window edge. Use a fresh PRED_DIR when
+# changing it: existing predictions made with another stride are refused.
 # =============================================================================
 set -euo pipefail
 
@@ -31,6 +37,7 @@ TILE_LIST="${TILE_LIST:-}"           # optional selected_external_tiles.txt to r
 SENSOR_PROFILE="${SENSOR_PROFILE:-fx10_fx17_215_trim_aug_spec_transformer_weights_s152}"
 CHANNELS="${CHANNELS:-296}"
 TILE_SIZE="${TILE_SIZE:-152}"
+WINDOW_STRIDE="${WINDOW_STRIDE:-0}"
 CLASS_LABELS="${CLASS_LABELS:-BE:0,NPV:1,PV:2}"
 OUTPUT_CSV="${OUTPUT_CSV:-${PRED_DIR}/external_validation_metrics.csv}"
 
@@ -50,6 +57,7 @@ shopt -u nullglob
 
 echo "External validation: ${#tiles[@]} candidate tiles"
 echo "  checkpoint: ${CHECKPOINT_PATH}"
+echo "  window stride: ${WINDOW_STRIDE} (0 = no overlap)"
 echo "  predictions -> ${PRED_DIR}"
 
 for tile in "${tiles[@]}"; do
@@ -59,17 +67,20 @@ for tile in "${tiles[@]}"; do
   fi
   out="${PRED_DIR}/${base}_prediction.tif"
   if [[ -f "${out}" ]]; then
-    "${ENV_PYTHON}" - "${out}" "${CHECKPOINT_PATH}" "${tile}" "${TILE_SIZE}" <<'PY'
+    "${ENV_PYTHON}" - "${out}" "${CHECKPOINT_PATH}" "${tile}" "${TILE_SIZE}" "${WINDOW_STRIDE}" <<'PY'
 import sys
 from pathlib import Path
 import rasterio
 
-output, checkpoint, source, tile_size = sys.argv[1:]
+output, checkpoint, source, tile_size, window_stride = sys.argv[1:]
 with rasterio.open(output) as dataset:
     tags = dataset.tags()
+# Non-overlapping predictions carry no window_stride tag.
+expected_stride = "" if int(window_stride) in (0, int(tile_size)) else window_stride
 if (Path(tags.get("checkpoint", "")).resolve() != Path(checkpoint).resolve()
         or Path(tags.get("source_raster", "")).resolve() != Path(source).resolve()
-        or tags.get("inference_tile_size") != tile_size):
+        or tags.get("inference_tile_size") != tile_size
+        or tags.get("window_stride", "") != expected_stride):
     raise ValueError(f"Existing prediction has different or missing provenance: {output}. Use a fresh PRED_DIR.")
 PY
     echo "  [skip] ${base} (prediction exists)"
@@ -92,7 +103,8 @@ PY
       --output-mask "${out}" \
       --checkpoint-path "${CHECKPOINT_PATH}" \
       --no-output-cog \
-      --tile-size "${TILE_SIZE}"
+      --tile-size "${TILE_SIZE}" \
+      --window-stride "${WINDOW_STRIDE}"
 done
 
 echo
